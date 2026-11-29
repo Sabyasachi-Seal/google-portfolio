@@ -1,0 +1,458 @@
+@import '/src/styles/base';
+
+.introCard {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 24px 0;
+  padding: 21px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+
+  @include themed-styles {
+    background: themed-color(background-contrast);
+    border-color: themed-color(footer-border);
+  }
+
+  h2 {
+    margin: 0 0 5px;
+    font-family: 'Product Sans', sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+
+    @include themed-styles {
+      color: themed-color(text-high-contrast);
+    }
+  }
+
+  p {
+    max-width: 710px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.65;
+
+    @include themed-styles {
+      color: themed-color(text-body);
+    }
+  }
+}
+
+.introIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 51px;
+  height: 51px;
+  border-radius: 14px;
+  color: #1a73e8;
+  background: #1a73e815;
+}
+
+.placeholderLabel {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+    border-color: themed-color(footer-border);
+  }
+}
+
+.filters {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 22px;
+  overflow-x: auto;
+
+  button {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 12px;
+
+    @include themed-styles {
+      color: themed-color(text-med-contrast);
+      background: themed-color(background-contrast);
+      border-color: themed-color(footer-border);
+    }
+  }
+
+  .activeFilter {
+    @include themed-styles {
+      color: themed-color(secondary-accent);
+      border-color: themed-color(secondary-accent);
+    }
+  }
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.galleryCard {
+  --gallery-accent: #1a73e8;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 17px;
+  text-align: left;
+  transition: transform 250ms ease, box-shadow 250ms ease,
+    border-color 250ms ease;
+
+  @include themed-styles {
+    background: themed-color(background-contrast);
+    border-color: themed-color(footer-border);
+  }
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-5px) rotate(-0.4deg);
+    border-color: var(--gallery-accent);
+    box-shadow: 0 13px 30px rgba(20, 25, 35, 0.1);
+
+    .illustration > svg {
+      transform: scale(1.08) rotate(-4deg);
+    }
+    .illustration > img {
+      transform: scale(1.045);
+    }
+    .orbit {
+      transform: rotate(15deg);
+    }
+  }
+}
+
+.illustration {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 225px;
+  overflow: hidden;
+  color: #ffffffed;
+  background: radial-gradient(circle at 70% 30%, #ffffff24, transparent 50%),
+    var(--gallery-accent);
+
+  > img {
+    object-fit: contain;
+    background: #0e1725;
+    transition: transform 500ms ease;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(transparent, rgba(5, 12, 22, 0.6));
+    pointer-events: none;
+  }
+
+  > svg {
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 8px 15px #00000020);
+    transition: transform 350ms ease;
+  }
+}
+
+.tallCard .illustration {
+  height: 260px;
+}
+
+.orbit {
+  position: absolute;
+  width: 185px;
+  height: 185px;
+  border: 1px solid #ffffff45;
+  border-radius: 50%;
+  transition: transform 600ms ease;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffffffc9;
+  }
+
+  &::before {
+    top: 10px;
+    left: 27px;
+  }
+  &::after {
+    right: -4px;
+    bottom: 62px;
+    width: 7px;
+    height: 7px;
+  }
+}
+
+.category {
+  position: absolute;
+  top: 17px;
+  left: 18px;
+  padding: 5px 8px;
+  border: 1px solid #ffffff4d;
+  border-radius: 999px;
+  font-size: 10px;
+  background: #0000000c;
+}
+
+.placeholder {
+  position: absolute;
+  right: 17px;
+  bottom: 14px;
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+
+  strong {
+    display: block;
+    margin-bottom: 5px;
+    font-family: 'Product Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+
+    @include themed-styles {
+      color: themed-color(text-high-contrast);
+    }
+  }
+
+  small {
+    font-size: 11px;
+
+    @include themed-styles {
+      color: themed-color(text-low-contrast);
+    }
+  }
+
+  svg {
+    color: var(--gallery-accent);
+  }
+}
+
+.memoryNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 29px 0 0;
+  text-align: center;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+  }
+
+  p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+}
+
+.lightbox {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(12, 16, 24, 0.78);
+  backdrop-filter: blur(5px);
+}
+
+.dialog {
+  position: relative;
+  display: block;
+  width: min(950px, 100%);
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  box-shadow: 0 24px 70px #00000045;
+
+  @include themed-styles {
+    background: themed-color(background);
+    border-color: themed-color(footer-border);
+  }
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  color: #202124;
+  background: #ffffffde;
+}
+
+.dialogMain {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: stretch;
+}
+
+.dialogImage {
+  position: relative;
+  min-height: 420px;
+  background: #0e1725;
+
+  img {
+    object-fit: contain;
+  }
+}
+
+.dialogKicker {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+
+  @include themed-styles {
+    color: themed-color(secondary-accent);
+  }
+}
+
+.dialogText {
+  align-self: center;
+  padding: 36px 27px;
+
+  h2 {
+    margin: 0 0 14px;
+    font-family: 'Product Sans', sans-serif;
+    font-size: 28px;
+    font-weight: 400;
+
+    @include themed-styles {
+      color: themed-color(text-high-contrast);
+    }
+  }
+
+  p {
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.75;
+
+    @include themed-styles {
+      color: themed-color(text-body);
+    }
+  }
+
+  > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 14px;
+    border-top: 1px solid transparent;
+    font-size: 12px;
+    line-height: 1.7;
+
+    @include themed-styles {
+      color: themed-color(secondary-accent);
+      border-color: themed-color(footer-border);
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .placeholderLabel {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .introCard {
+    align-items: flex-start;
+    padding: 16px;
+    gap: 13px;
+  }
+  .introIcon {
+    width: 40px;
+    height: 40px;
+  }
+  .gallery {
+    gap: 12px;
+  }
+  .illustration,
+  .tallCard .illustration {
+    height: 180px;
+  }
+  .caption {
+    padding: 13px;
+  }
+  .caption strong {
+    font-size: 17px;
+  }
+  .caption small {
+    font-size: 10px;
+  }
+  .dialogMain {
+    grid-template-columns: 1fr;
+  }
+
+  .dialogImage {
+    min-height: 240px;
+  }
+
+  .dialog {
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+  }
+  .dialogArt {
+    min-height: 200px;
+    gap: 20px;
+  }
+  .dialogText {
+    padding: 24px;
+  }
+  .memoryNote {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 410px) {
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galleryCard,
+  .illustration > svg,
+  .orbit {
+    transition: none;
+  }
+}

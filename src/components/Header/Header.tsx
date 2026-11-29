@@ -33,20 +33,20 @@ const routes = [
     activeIcon: searchActive,
   },
   {
-    label: 'Videos',
-    route: '/videos',
+    label: 'Journey',
+    route: '/playground/career',
     icon: video,
     activeIcon: videoActive,
   },
   {
     label: 'Projects',
-    route: '/projects',
+    route: '/playground/projects',
     icon: image,
     activeIcon: imageActive,
   },
   {
-    label: 'Recent Blogs',
-    route: '/blogs',
+    label: 'Lab',
+    route: '/playground/agent-lab',
     icon: book,
     activeIcon: bookActive,
   },
@@ -55,6 +55,12 @@ const routes = [
     route: '/skills',
     icon: finance,
     activeIcon: financeActive,
+  },
+  {
+    label: 'Playground',
+    route: '/playground',
+    icon: search,
+    activeIcon: searchActive,
   },
 ]
 
@@ -86,11 +92,11 @@ export const Header: React.FC<HeaderProps> = ({
             <div className={styles.authenticate}>
               <AuthenticateButton
                 onClick={() => setIsSiteInfoOpen(true)}
-                aria-label="About this portfolio"
+                aria-label="About this site"
                 aria-haspopup="dialog"
                 aria-expanded={isSiteInfoOpen}
               >
-                Sign in
+                About this site
               </AuthenticateButton>
             </div>
           </div>
@@ -109,7 +115,15 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
         <div className={styles.navigation}>
           {routes.map(({ label, route, icon, activeIcon }) => {
-            const isActive = pathname === route
+            const isActive =
+              route === '/playground'
+                ? pathname === '/playground' ||
+                  [
+                    '/playground/community',
+                    '/playground/surprises',
+                    '/playground/badge',
+                  ].includes(pathname)
+                : pathname === route
             return (
               <a
                 key={route}

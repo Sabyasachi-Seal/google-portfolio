@@ -1,5 +1,6 @@
-import { AuthenticateButton, SiteInfoDialog, ThemeButton } from 'src/components'
-import { useState } from 'react'
+import { AuthenticateButton, ThemeButton } from 'src/components'
+import { useExperience } from 'src/experience/ExperienceContext'
+import Link from 'next/link'
 import styles from './LandingHeader.module.scss'
 
 export const menu = (
@@ -31,51 +32,47 @@ export const dots = (
 
 export const LandingHeader: React.FC = () => {
   const gmailAddress = 'iam.sabyasachi.seal@gmail.com'
-  const [isSiteInfoOpen, setIsSiteInfoOpen] = useState(false)
+  const { openPalette } = useExperience()
 
   return (
-    <>
-      <div className={styles.header}>
-        <div className={styles.links}>
+    <div className={styles.header}>
+      <div className={styles.links}>
+        <button
+          type="button"
+          className={styles.menuButton}
+          onClick={openPalette}
+          aria-label="Open portfolio menu"
+        >
           {menu}
-          <a href="/" className={styles.tab}>
-            ALL
-          </a>
-          <a href="/images" className={styles.tab}>
-            IMAGES
-          </a>
-        </div>
-        <div className={styles.links}>
-          <ThemeButton />
-          <a
-            href={`mailto:${gmailAddress}`}
-            className={styles.app}
-            rel="noopener noreferrer"
-          >
-            Gmail
-          </a>
-          <a
-            href="/images"
-            className={styles.app}
-            aria-label="Open portfolio images"
-          >
-            Images
-          </a>
-          {dots}
-          <AuthenticateButton
-            onClick={() => setIsSiteInfoOpen(true)}
-            aria-label="About this site"
-            aria-haspopup="dialog"
-            aria-expanded={isSiteInfoOpen}
-          >
-            About this site
-          </AuthenticateButton>
-        </div>
+        </button>
+        <a href="/" className={styles.tab}>
+          ALL
+        </a>
+        <a href="/images" className={styles.tab}>
+          IMAGES
+        </a>
       </div>
-      <SiteInfoDialog
-        isOpen={isSiteInfoOpen}
-        onClose={() => setIsSiteInfoOpen(false)}
-      />
-    </>
+      <div className={styles.links}>
+        <ThemeButton />
+        <a
+          href={`mailto:${gmailAddress}`}
+          className={styles.app}
+          rel="noopener noreferrer"
+        >
+          Gmail
+        </a>
+        <a
+          href="/images"
+          className={styles.app}
+          aria-label="Open portfolio images"
+        >
+          Images
+        </a>
+        <span className={styles.desktopDots}>{dots}</span>
+        <Link href="/playground" className={styles.playgroundLink}>
+          Playground
+        </Link>
+      </div>
+    </div>
   )
 }

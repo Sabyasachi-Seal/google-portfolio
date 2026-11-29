@@ -1,0 +1,204 @@
+@import '/src/styles/base';
+
+.intro {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 30px 0 18px;
+  font-size: 14px;
+
+  @include themed-styles {
+    color: themed-color(text-high-contrast);
+  }
+}
+
+.searchIcon {
+  display: flex;
+
+  @include themed-styles {
+    color: themed-color(secondary-accent);
+  }
+}
+
+.resultCount {
+  margin-left: 8px;
+  font-size: 12px;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  --accent: #1a73e8;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 292px;
+  padding: 23px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  overflow: hidden;
+  transition: transform 220ms ease, border-color 220ms ease,
+    box-shadow 220ms ease;
+
+  @include themed-styles {
+    background: themed-color(background-contrast);
+    border-color: themed-color(footer-border);
+    color: themed-color(text-body);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.07;
+    transition: transform 400ms ease, opacity 220ms ease;
+  }
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 30px rgba(32, 33, 36, 0.08);
+
+    &::before {
+      transform: scale(1.15);
+      opacity: 0.11;
+    }
+
+    .arrow {
+      transform: translateX(4px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 49px;
+  border-radius: 14px;
+  color: var(--accent);
+  background: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.number {
+  position: relative;
+  font-family: 'Product Sans', sans-serif;
+  font-size: 14px;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+  }
+}
+
+.label {
+  margin-bottom: 7px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.card h2 {
+  position: relative;
+  margin: 0 0 10px;
+  font-family: 'Product Sans', sans-serif;
+  font-size: 25px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+
+  @include themed-styles {
+    color: themed-color(text-high-contrast);
+  }
+}
+
+.card p {
+  position: relative;
+  margin: 0 0 24px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid transparent;
+  font-size: 11px;
+  line-height: 1.5;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+    border-color: themed-color(footer-border);
+  }
+}
+
+.arrow {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--accent);
+  transition: transform 180ms ease;
+}
+
+.note {
+  margin: 24px 0 0;
+  text-align: center;
+  font-size: 12px;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+  }
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    min-height: 255px;
+    padding: 20px;
+  }
+
+  .resultCount {
+    width: 100%;
+    margin: 0 0 0 26px;
+  }
+}

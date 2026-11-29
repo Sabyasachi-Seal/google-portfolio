@@ -1,0 +1,138 @@
+@import '/src/styles/base';
+
+.dock {
+  position: fixed;
+  z-index: 75;
+  right: 20px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  box-shadow: 0 7px 26px rgba(15, 24, 40, 0.17);
+
+  @include themed-styles {
+    color: themed-color(text-med-contrast);
+    background: themed-color(background);
+    border-color: themed-color(footer-border);
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 999px;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    font-size: 11px;
+    white-space: nowrap;
+
+    &:hover {
+      @include themed-styles {
+        color: themed-color(text-high-contrast);
+        background: themed-color(background-contrast);
+      }
+    }
+  }
+
+  .commandButton {
+    @include themed-styles {
+      color: themed-color(secondary-accent);
+    }
+
+    kbd {
+      margin-left: 3px;
+      padding: 2px 4px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 9px;
+
+      @include themed-styles {
+        color: themed-color(text-low-contrast);
+        background: themed-color(button-background);
+        border-color: themed-color(footer-border);
+      }
+    }
+  }
+
+  .asteroidButton {
+    > span:first-child {
+      font-size: 17px;
+    }
+  }
+}
+
+.notice {
+  position: fixed;
+  right: 20px;
+  bottom: 66px;
+  width: min(310px, calc(100% - 40px));
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 8px 25px rgba(20, 25, 35, 0.16);
+
+  @include themed-styles {
+    color: themed-color(text-high-contrast);
+    background: themed-color(background);
+    border-color: themed-color(footer-border);
+  }
+}
+
+.divider {
+  width: 1px;
+  height: 19px;
+
+  @include themed-styles {
+    background: themed-color(footer-border);
+  }
+}
+
+@media (min-width: 701px) {
+  body:has([aria-label='Interactive technology relationship graph']) .dock {
+    right: 20px;
+    bottom: 16px;
+    top: auto;
+    transform: scale(0.82);
+    transform-origin: bottom right;
+  }
+
+  body:has([aria-label='Interactive technology relationship graph'])
+    .graphHint {
+    padding-right: 260px;
+  }
+}
+
+@media (max-width: 700px) {
+  .dock {
+    right: 8px;
+    bottom: 8px;
+    gap: 1px;
+    transform: none;
+
+    @include themed-styles {
+      background: themed-color(background-contrast);
+    }
+  }
+
+  .calmButton span {
+    display: none;
+  }
+  .asteroidButton > span:last-child {
+    display: none;
+  }
+  .dock button {
+    padding: 8px;
+  }
+  .commandButton span {
+    display: inline;
+  }
+}

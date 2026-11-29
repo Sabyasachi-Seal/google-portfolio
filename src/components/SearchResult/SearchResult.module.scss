@@ -149,6 +149,38 @@
   flex: 1;
 }
 
+.interactiveAction {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 7px;
+  margin-top: 11px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 11px;
+
+  @include themed-styles {
+    color: themed-color(secondary-accent);
+    border-color: themed-color(footer-border);
+    background: themed-color(background-contrast);
+  }
+
+  span {
+    padding: 2px 5px;
+    border-radius: 3px;
+    color: #fff;
+    background: #1a73e8;
+    font-size: 8px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  &:hover {
+    border-color: #1a73e8;
+  }
+}
+
 .favicon {
   display: none;
   margin-right: 12px;

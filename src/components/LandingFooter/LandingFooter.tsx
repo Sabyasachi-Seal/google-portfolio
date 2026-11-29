@@ -15,6 +15,7 @@ export const LandingFooter: React.FC = () => {
           <a href="/skills">Skills</a>
           <a href="/blogs">Blogs</a>
           <a href="/videos">Videos</a>
+          <a href="/playground">Playground</a>
         </nav>
 
         <div className={styles.links}>

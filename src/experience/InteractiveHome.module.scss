@@ -1,0 +1,394 @@
+@import '/src/styles/base';
+
+.liveSuggestion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(660px, 100%);
+  margin: -6px 0 13px;
+  padding: 10px 13px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  text-align: left;
+  animation: suggestionIn 180ms ease-out;
+
+  @include themed-styles {
+    color: themed-color(text-body);
+    background: themed-color(background-contrast);
+    border-color: themed-color(footer-border);
+  }
+
+  &:hover {
+    border-color: #1a73e8;
+  }
+
+  > span:not(.suggestionIcon) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 3px;
+  }
+
+  strong {
+    font-size: 12px;
+    font-weight: 500;
+
+    @include themed-styles {
+      color: themed-color(text-high-contrast);
+    }
+  }
+
+  small {
+    font-size: 10px;
+    line-height: 1.45;
+
+    @include themed-styles {
+      color: themed-color(text-low-contrast);
+    }
+  }
+
+  > svg {
+    @include themed-styles {
+      color: themed-color(secondary-accent);
+    }
+  }
+}
+
+.suggestionIcon {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 8px;
+  color: #1a73e8;
+  background: #1a73e812;
+}
+
+@keyframes suggestionIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.discovery {
+  width: min(850px, 100%);
+  margin: 9px auto 0;
+  padding: 16px 0 0;
+  border-top: 1px solid transparent;
+
+  @include themed-styles {
+    border-color: themed-color(footer-border);
+  }
+}
+
+.discoveryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 5px 0 0;
+    font-family: 'Product Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+
+    @include themed-styles {
+      color: themed-color(text-high-contrast);
+    }
+  }
+
+  > button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 0;
+    border: none;
+    font: inherit;
+    font-size: 10px;
+
+    @include themed-styles {
+      color: themed-color(secondary-accent);
+      background: transparent;
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.kicker {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+  }
+}
+
+.discoveryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.discoveryCard {
+  --discovery-accent: #1a73e8;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 158px;
+  padding: 13px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  transition: transform 180ms ease, border-color 180ms ease,
+    box-shadow 180ms ease;
+
+  @include themed-styles {
+    color: themed-color(text-body);
+    background: themed-color(background-contrast);
+    border-color: themed-color(footer-border);
+  }
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--discovery-accent);
+    box-shadow: 0 6px 16px rgba(20, 25, 35, 0.08);
+
+    .cardFooter svg {
+      transform: translateX(3px);
+    }
+  }
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+
+.discoveryIcon {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 8px;
+  color: var(--discovery-accent);
+  background: color-mix(in srgb, var(--discovery-accent) 10%, transparent);
+}
+
+.tag {
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  color: var(--discovery-accent);
+}
+
+.discoveryCard h3 {
+  margin: 0 0 6px;
+  font-family: 'Product Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+
+  @include themed-styles {
+    color: themed-color(text-high-contrast);
+  }
+}
+
+.discoveryCard p {
+  margin: 0 0 10px;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid transparent;
+  font-size: 8px;
+  line-height: 1.4;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+    border-color: themed-color(footer-border);
+  }
+
+  svg {
+    flex-shrink: 0;
+    color: var(--discovery-accent);
+    transition: transform 180ms ease;
+  }
+}
+
+.interactiveFooter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    text-align: left;
+    transition: border-color 180ms ease;
+
+    @include themed-styles {
+      color: themed-color(text-body);
+      background: transparent;
+      border-color: themed-color(footer-border);
+    }
+
+    &:hover {
+      border-color: #1a73e8;
+    }
+
+    > span:not(.commandIcon):not(.chaosIcon) {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 2px;
+    }
+
+    b {
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    small {
+      font-size: 8px;
+
+      @include themed-styles {
+        color: themed-color(text-low-contrast);
+      }
+    }
+
+    > svg {
+      @include themed-styles {
+        color: themed-color(text-low-contrast);
+      }
+    }
+  }
+}
+
+.commandIcon,
+.chaosIcon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+.commandIcon {
+  color: #1a73e8;
+  background: #1a73e811;
+}
+
+.chaosIcon {
+  background: #d9302510;
+  font-size: 20px;
+}
+
+.expandedInfo {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 11px;
+  padding: 12px;
+  border-radius: 8px;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+    background: themed-color(background-contrast);
+  }
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  kbd {
+    padding: 1px 3px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 9px;
+
+    @include themed-styles {
+      border-color: themed-color(footer-border);
+      background: themed-color(button-background);
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  .discovery {
+    padding-top: 13px;
+  }
+  .discoveryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .discoveryCard {
+    min-height: 144px;
+  }
+  .discoveryHeader h2 {
+    font-size: 16px;
+  }
+  .discoveryHeader > button {
+    font-size: 9px;
+  }
+  .interactiveFooter {
+    grid-template-columns: 1fr;
+  }
+
+  .discovery {
+    margin-bottom: 35px;
+  }
+}
+
+@media (max-width: 450px) {
+  .discoveryHeader {
+    align-items: flex-start;
+  }
+  .discoveryHeader > button {
+    max-width: 95px;
+    text-align: right;
+  }
+  .discoveryCard {
+    padding: 11px;
+  }
+  .discoveryCard h3 {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discoveryCard,
+  .cardFooter svg {
+    transition: none;
+  }
+}

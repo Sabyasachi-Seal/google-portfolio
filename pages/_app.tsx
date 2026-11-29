@@ -16,6 +16,15 @@ import { Landing } from 'src/screens'
 import { useRouter } from 'next/router'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import { Analytics } from '@vercel/analytics/react'
+import { isAsteroidQuery, matchPlaygroundQuery } from 'src/playground/data'
+import {
+  ExperienceProvider,
+  useExperience,
+} from 'src/experience/ExperienceContext'
+import { CommandPalette } from 'src/experience/CommandPalette'
+import { AsteroidDestroyer } from 'src/experience/AsteroidDestroyer'
+import { ExperienceDock } from 'src/experience/ExperienceDock'
+import { InteractiveHome } from 'src/experience/InteractiveHome'
 import {
   pageSeo,
   profileStructuredData,
@@ -31,8 +40,9 @@ const luckyQueries = [
   'What technologies does Sabyasachi use?',
 ]
 
-function GoogleSearch({ Component, pageProps }: AppProps) {
+function PortfolioApp({ Component, pageProps }: AppProps) {
   const router = useRouter()
+  const { startAsteroid } = useExperience()
   const [landing, setLanding] = useState(router.pathname === '/')
   const [isLandingTyping, setIsLandingTyping] = useState(
     router.pathname === '/'
@@ -53,6 +63,21 @@ function GoogleSearch({ Component, pageProps }: AppProps) {
   const canonicalUrl =
     router.pathname === '/' ? `${siteUrl}/` : `${siteUrl}${router.pathname}`
   const ogImageAlt = `${siteName}, GenAI and ML Engineer`
+  const [searchNotice, setSearchNotice] = useState('')
+  const [searchEffect, setSearchEffect] = useState(false)
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search).get('q')
+    if (query) void onSearchClick(query)
+    // Search links intentionally run once when the landing page loads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    if (!searchNotice) return
+    const timeout = window.setTimeout(() => setSearchNotice(''), 8000)
+    return () => window.clearTimeout(timeout)
+  }, [searchNotice])
 
   useEffect(() => {
     const focus = async () => {
@@ -68,10 +93,6 @@ function GoogleSearch({ Component, pageProps }: AppProps) {
     setLanding(isLandingRoute)
     setIsLandingTyping(isLandingRoute)
   }, [router.pathname])
-
-  const stopLandingTyping = useCallback(() => {
-    setIsLandingTyping(false)
-  }, [])
 
   const fetchAiSummary = useCallback(async (prompt: string) => {
     const mode =
@@ -105,6 +126,34 @@ function GoogleSearch({ Component, pageProps }: AppProps) {
   const onSearchClick = useCallback(
     async (query: string) => {
       const trimmedQuery = query.trim() || 'Sabyasachi Seal'
+      const normalizedQuery = trimmedQuery.toLowerCase()
+      const playgroundRoute = matchPlaygroundQuery(trimmedQuery)
+
+      if (isAsteroidQuery(trimmedQuery)) {
+        startAsteroid()
+        return
+      }
+
+      if (playgroundRoute) {
+        void router.push(playgroundRoute)
+        return
+      }
+
+      if (normalizedQuery === 'sudo make me a sandwich') {
+        setSearchNotice(
+          'Permission granted: one virtual sandwich, freshly compiled. 🥪'
+        )
+      } else if (normalizedQuery === 'do a barrel roll') {
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          setSearchEffect(true)
+          window.setTimeout(() => setSearchEffect(false), 1000)
+        }
+        setSearchNotice(
+          'Wheee! Your search results are still right-side up where it matters.'
+        )
+      } else {
+        setSearchNotice('')
+      }
 
       setSearchQuery(trimmedQuery)
       setRecentSearches((previous) =>
@@ -135,19 +184,31 @@ function GoogleSearch({ Component, pageProps }: AppProps) {
         setIsSummaryLoading(false)
       }
     },
-    [fetchAiSummary, setRecentSearches]
+    [fetchAiSummary, router, setRecentSearches, startAsteroid]
   )
+
+  const handleLandingSearch = useCallback(
+    (query: string) => {
+      setIsLandingTyping(false)
+      void onSearchClick(query)
+    },
+    [onSearchClick]
+  )
+
+  const handleLandingInteraction = useCallback(() => {
+    setIsLandingTyping(false)
+  }, [])
 
   const onLuckyClick = useCallback(() => {
     const randomQuery =
       luckyQueries[Math.floor(Math.random() * luckyQueries.length)]
-    void onSearchClick(randomQuery)
-  }, [onSearchClick])
+    void handleLandingSearch(randomQuery)
+  }, [handleLandingSearch])
 
   return (
     <>
       <SpeedInsights route={router.pathname} />
-      <Compose components={[ThemeContextProvider]}>
+      <Compose components={[ThemeContextProvider, ExperienceProvider]}>
         <Head>
           <title>{seo.title}</title>
           <meta
@@ -210,16 +271,28 @@ function GoogleSearch({ Component, pageProps }: AppProps) {
             />
           )}
         </Head>
-        <div className="root">
+        <div className={`root ${searchEffect ? 'search-barrel-roll' : ''}`}>
           <AmbientBubbles muted={!landing} />
+          {searchNotice && (
+            <div className="search-notice" role="status">
+              <span>{searchNotice}</span>
+              <button
+                type="button"
+                onClick={() => setSearchNotice('')}
+                aria-label="Dismiss message"
+              >
+                ×
+              </button>
+            </div>
+          )}
           <div className="app-content">
             {landing ? (
               <Landing
                 searchText={searchText}
                 searchRef={searchRef}
-                onSearchClick={onSearchClick}
+                onSearchClick={handleLandingSearch}
                 onLuckyClick={onLuckyClick}
-                onUserInteraction={stopLandingTyping}
+                onUserInteraction={handleLandingInteraction}
               />
             ) : (
               <>
@@ -237,10 +310,19 @@ function GoogleSearch({ Component, pageProps }: AppProps) {
             )}
           </div>
         </div>
+        <ExperienceDock />
+        <CommandPalette />
+        <AsteroidDestroyer />
       </Compose>
       <Analytics route={router.pathname} />
     </>
   )
 }
 
-export default GoogleSearch
+const AppWithExperience = (props: AppProps) => (
+  <ExperienceProvider>
+    <PortfolioApp {...props} />
+  </ExperienceProvider>
+)
+
+export default AppWithExperience

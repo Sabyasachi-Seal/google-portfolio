@@ -1,0 +1,161 @@
+@import '/src/styles/base';
+
+.page {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 40px 0 56px;
+}
+
+.widePage {
+  width: min(1380px, calc(100% - 48px));
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 10px 0;
+    font-family: 'Product Sans', sans-serif;
+    font-size: clamp(30px, 4.2vw, 46px);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.14;
+  }
+
+  p {
+    max-width: 680px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  @include themed-styles {
+    color: themed-color(text-body);
+
+    h1 {
+      color: themed-color(text-high-contrast);
+    }
+  }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+
+  @include themed-styles {
+    color: themed-color(secondary-accent);
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.eyebrowIcon {
+  display: flex;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  transition: background 180ms ease;
+
+  @include themed-styles {
+    color: themed-color(text-med-contrast);
+    background: themed-color(background-contrast);
+  }
+
+  &:hover {
+    @include themed-styles {
+      color: themed-color(text-high-contrast);
+    }
+  }
+}
+
+.featureNav {
+  display: flex;
+  gap: 8px;
+  padding: 0 0 16px;
+  margin-bottom: 26px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 12px;
+    white-space: nowrap;
+    transition: border-color 180ms ease, background 180ms ease;
+
+    @include themed-styles {
+      color: themed-color(text-med-contrast);
+      border-color: themed-color(footer-border);
+    }
+
+    &:hover,
+    &:focus-visible {
+      @include themed-styles {
+        color: themed-color(text-high-contrast);
+        background: themed-color(background-contrast);
+      }
+    }
+  }
+
+  .activeFeature {
+    @include themed-styles {
+      color: themed-color(secondary-accent);
+      background: themed-color(background-contrast);
+      border-color: themed-color(secondary-accent);
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .page,
+  .widePage {
+    width: min(100% - 28px, 1180px);
+    padding: 24px 0 36px;
+  }
+
+  .header {
+    flex-direction: column-reverse;
+    gap: 18px;
+
+    h1 {
+      font-size: 32px;
+    }
+
+    p {
+      font-size: 14px;
+    }
+  }
+
+  .backLink {
+    align-self: flex-end;
+    padding: 8px 12px;
+  }
+
+  .featureNav {
+    margin-right: -14px;
+    margin-bottom: 18px;
+  }
+}

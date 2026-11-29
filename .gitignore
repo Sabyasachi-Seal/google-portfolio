@@ -15,6 +15,13 @@ cache
 
 # production
 /build
+/out/
+/playground-*.png
+/overhaul-*.png
+/glyphica-*.png
+/community-real-content.png
+/skills-graph-desktop.png
+/mobile-preview.png
 
 # misc
 .DS_Store

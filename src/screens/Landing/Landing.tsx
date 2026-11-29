@@ -6,6 +6,8 @@ import {
   LandingButton,
   LandingFooter,
 } from 'src/components'
+import { useExperience } from 'src/experience/ExperienceContext'
+import { InteractiveHome } from 'src/experience/InteractiveHome'
 import classNames from 'classnames'
 
 import styles from './Landing.module.scss'
@@ -35,6 +37,30 @@ export const Landing: React.FC<LandingProps> = ({
   const [query, setQuery] = useState(searchText)
   const [hasUserEdited, setHasUserEdited] = useState(false)
   const [isSearchFocused, setIsSearchFocused] = useState(false)
+  const { startAsteroid, notify } = useExperience()
+  const logoClickCount = useRef(0)
+  const logoClickTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (logoClickTimeout.current) clearTimeout(logoClickTimeout.current)
+    }
+  }, [])
+
+  const handleLogoClick = () => {
+    logoClickCount.current += 1
+    if (logoClickTimeout.current) clearTimeout(logoClickTimeout.current)
+    logoClickTimeout.current = setTimeout(() => {
+      logoClickCount.current = 0
+    }, 1800)
+    if (logoClickCount.current === 2) {
+      notify('One more click. You know you want to.')
+    }
+    if (logoClickCount.current >= 3) {
+      startAsteroid()
+      logoClickCount.current = 0
+    }
+  }
 
   useEffect(() => {
     if (!hasUserEdited) {
@@ -65,7 +91,11 @@ export const Landing: React.FC<LandingProps> = ({
           <span className={styles.liveDot} />
           AI-powered portfolio search
         </div>
-        <div className={styles.logo}>
+        <div
+          className={styles.logo}
+          title="Three clicks might be too many."
+          onClick={handleLogoClick}
+        >
           <Logo />
         </div>
         <h1 className={styles.identity}>Sabyasachi Seal</h1>
@@ -124,6 +154,10 @@ export const Landing: React.FC<LandingProps> = ({
             I&apos;m Feeling Lucky
           </LandingButton>
         </div>
+        <InteractiveHome
+          query={hasUserEdited ? query : ''}
+          onSuggestionClick={submitPrompt}
+        />
         <div className={styles.trustRow}>
           <span>Live projects</span>
           <span>AI answers</span>

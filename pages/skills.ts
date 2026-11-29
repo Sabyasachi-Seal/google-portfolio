@@ -1,1 +1,1 @@
-export { Skills as default } from 'src/screens'
+export { SkillGraph as default } from 'src/skills/SkillGraph'

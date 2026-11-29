@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import { SearchLink } from '../SearchLink'
 
 import styles from './SearchResult.module.scss'
@@ -34,6 +35,14 @@ export const SearchResult: React.FC<Props> = ({
   thumbnail,
   highlights = [],
 }: Props) => {
+  const interactiveAction = title.toLowerCase().includes('experience')
+    ? { href: '/playground/career', label: 'Explore the interactive journey' }
+    : title.toLowerCase().includes('github')
+    ? { href: '/playground/projects', label: 'Open the project explorer' }
+    : title.toLowerCase().includes('hire')
+    ? { href: '/playground/badge', label: 'Meet the person behind the work' }
+    : null
+
   return (
     <div className={styles.container}>
       <div className={styles.content}>
@@ -76,6 +85,15 @@ export const SearchResult: React.FC<Props> = ({
         </div>
       </div>
       {image && <div className={styles.image}>{image}</div>}
+      {interactiveAction && (
+        <Link
+          href={interactiveAction.href}
+          className={styles.interactiveAction}
+        >
+          <span>Interactive</span>
+          {interactiveAction.label} →
+        </Link>
+      )}
     </div>
   )
 }

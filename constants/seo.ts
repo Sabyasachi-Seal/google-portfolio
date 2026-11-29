@@ -17,7 +17,7 @@ export const pageSeo: Record<string, { title: string; description: string }> = {
   },
   '/skills': {
     title: `AI, Cloud & Engineering Skills | ${siteName}`,
-    description: `Explore ${siteName}'s technical skills in generative AI, machine learning, cloud computing, DevOps and software engineering.`,
+    description: `Explore ${siteName}'s connected technology graph: languages, agentic AI, cloud platforms, DevOps, backend systems, and the projects that connect them.`,
   },
   '/blogs': {
     title: `AI, Cloud & DevOps Articles | ${siteName}`,
@@ -30,6 +30,34 @@ export const pageSeo: Record<string, { title: string; description: string }> = {
   '/images': {
     title: `Photos & Project Images | ${siteName}`,
     description: `Photos and project images from ${siteName}'s official portfolio.`,
+  },
+  '/playground': {
+    title: `The Search Playground | ${siteName}`,
+    description: `Explore ${siteName}'s interactive portfolio playground: projects, agentic AI architecture, career, identity, community and hidden surprises.`,
+  },
+  '/playground/badge': {
+    title: `Flip My ID | ${siteName}`,
+    description: `Meet ${siteName}, GenAI and ML engineer, cloud builder and community enthusiast. Flip an interactive badge to discover both sides.`,
+  },
+  '/playground/projects': {
+    title: `Explore Selected Work | ${siteName}`,
+    description: `Explore selected AI, cloud, automation and web projects by ${siteName}, with technical context and links to source code and demos.`,
+  },
+  '/playground/career': {
+    title: `Query My Career | ${siteName}`,
+    description: `Explore ${siteName}'s experience, education and developer communities through an interactive, accessible career terminal.`,
+  },
+  '/playground/community': {
+    title: `Beyond the Code | ${siteName}`,
+    description: `A gallery for ${siteName}'s developer community, speaking, travel, music and moments beyond engineering.`,
+  },
+  '/playground/agent-lab': {
+    title: `Agentic AI Architecture Lab | ${siteName}`,
+    description: `Trace agentic AI workflows with ${siteName}: explore incident remediation, data-quality assistance and predictive maintenance architectures.`,
+  },
+  '/playground/surprises': {
+    title: `Hidden Surprises | ${siteName}`,
+    description: `A few playful search experiments and a familiar dinosaur, hidden in ${siteName}'s portfolio playground.`,
   },
 }
 
