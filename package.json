@@ -24,6 +24,7 @@
     "react-dom": "18.2.0",
     "sass": "^1.54.0",
     "sharp": "^0.30.7",
+    "three": "0.180.0",
     "xml2js": "^0.6.2"
   },
   "devDependencies": {
@@ -31,6 +32,7 @@
     "@types/node": "18.6.2",
     "@types/react": "18.0.15",
     "@types/react-dom": "18.0.6",
+    "@types/three": "0.180.0",
     "@types/xml2js": "^0.4.14",
     "@typescript-eslint/eslint-plugin": "^5.31.0",
     "@typescript-eslint/parser": "^5.31.0",

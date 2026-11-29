@@ -382,10 +382,32 @@
       border-color: #1a73e8;
     }
 
-    > span {
+    > span:not(.connectionText) {
+      flex-shrink: 0;
       width: 5px;
       height: 5px;
       border-radius: 50%;
+    }
+  }
+}
+
+.connectionText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+
+  strong {
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  small {
+    font-size: 9px;
+    line-height: 1.4;
+
+    @include themed-styles {
+      color: themed-color(text-low-contrast);
     }
   }
 }

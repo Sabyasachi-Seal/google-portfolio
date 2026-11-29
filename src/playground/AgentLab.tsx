@@ -1,77 +1,96 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { PlaygroundIcon } from './Icons'
 import { PlaygroundLayout } from './PlaygroundLayout'
-import { agentScenarios } from './content'
+import { useExperience } from 'src/experience/ExperienceContext'
+import { labScenarios } from './labContent'
 import styles from './AgentLab.module.scss'
 
-const nodeIcons: Record<string, string> = {
-  prompt: 'terminal',
-  plan: 'sparkles',
-  agents: 'people',
-  tools: 'grid',
-  cloud: 'sun',
-}
-
 export const AgentLab: React.FC = () => {
-  const [scenarioId, setScenarioId] = useState(agentScenarios[0].id)
-  const [activeStep, setActiveStep] = useState(-1)
+  const { readingMode } = useExperience()
+  const [scenarioId, setScenarioId] = useState(labScenarios[0].id)
+  const [activeStep, setActiveStep] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [selectedNode, setSelectedNode] = useState(0)
+  const [selectedStep, setSelectedStep] = useState(0)
   const scenario =
-    agentScenarios.find((item) => item.id === scenarioId) ?? agentScenarios[0]
-  const node = scenario.nodes[selectedNode]
+    labScenarios.find((item) => item.id === scenarioId) ?? labScenarios[0]
+  const step = scenario.steps[selectedStep]
+  const reached = Math.max(activeStep, selectedStep)
+  const completed = activeStep >= scenario.steps.length - 1
+  const progress = Math.min(
+    100,
+    ((activeStep + 1) / scenario.steps.length) * 100
+  )
+  const trace = useMemo(
+    () => scenario.steps.slice(0, Math.max(activeStep + 1, 1)),
+    [scenario, activeStep]
+  )
 
   useEffect(() => {
-    if (!playing) return
-    if (activeStep >= scenario.nodes.length) {
-      setPlaying(false)
-      return
-    }
-    const timer = window.setTimeout(
-      () => setActiveStep((step) => step + 1),
-      1150
-    )
+    if (!playing || completed || readingMode) return
+    const timer = window.setTimeout(() => {
+      setActiveStep((current) =>
+        Math.min(current + 1, scenario.steps.length - 1)
+      )
+      setSelectedStep((current) =>
+        Math.min(current + 1, scenario.steps.length - 1)
+      )
+    }, 2300)
     return () => window.clearTimeout(timer)
-  }, [activeStep, playing, scenario.nodes.length])
+  }, [playing, completed, readingMode, scenario.steps.length])
+
+  useEffect(() => {
+    if (completed || readingMode) setPlaying(false)
+  }, [completed, readingMode])
 
   const chooseScenario = (id: string) => {
     setScenarioId(id)
-    setActiveStep(-1)
+    setActiveStep(0)
+    setSelectedStep(0)
     setPlaying(false)
-    setSelectedNode(0)
   }
 
-  const run = () => {
-    if (activeStep >= scenario.nodes.length) setActiveStep(0)
-    else if (activeStep === -1) setActiveStep(0)
-    setPlaying(true)
+  const selectStep = (index: number) => {
+    setSelectedStep(index)
+    setPlaying(false)
   }
 
   const next = () => {
+    setActiveStep((current) => Math.min(current + 1, scenario.steps.length - 1))
+    setSelectedStep((current) =>
+      Math.min(current + 1, scenario.steps.length - 1)
+    )
     setPlaying(false)
-    setActiveStep((step) => Math.min(step + 1, scenario.nodes.length))
   }
 
   const reset = () => {
+    setActiveStep(0)
+    setSelectedStep(0)
     setPlaying(false)
-    setActiveStep(-1)
   }
-
-  const finished = activeStep >= scenario.nodes.length
 
   return (
     <PlaygroundLayout
-      eyebrow="Playground / agent-lab"
-      title="From prompt to production."
-      description="An interactive map of how agentic systems can reason, use tools, and solve problems in the cloud. Pick a scenario and trace the workflow."
+      eyebrow="Playground / system stories"
+      title="What actually happens inside the system."
+      description="Don’t just watch nodes light up. Follow the question, the agent’s plan, the tool calls, the evidence, and the decision that comes out the other side."
       current="agent-lab"
     >
+      <div className={styles.intro}>
+        <span className={styles.introIcon}>
+          <PlaygroundIcon name="sparkles" size={23} />
+        </span>
+        <p>
+          Four architectures from my work, explained step by step. Example
+          payloads illustrate the flow; they are not live production traces.
+        </p>
+        <span className={styles.realTag}>PUBLIC CASE STUDIES</span>
+      </div>
       <div
         className={styles.scenarioPicker}
         role="group"
-        aria-label="Choose an agentic AI scenario"
+        aria-label="Choose a system case study"
       >
-        {agentScenarios.map((item) => (
+        {labScenarios.map((item) => (
           <button
             type="button"
             key={item.id}
@@ -81,7 +100,8 @@ export const AgentLab: React.FC = () => {
             onClick={() => chooseScenario(item.id)}
             aria-pressed={scenario.id === item.id}
           >
-            <span>{item.name}</span>
+            <span className={styles.scenarioCategory}>{item.category}</span>
+            <strong>{item.name}</strong>
             <small>{item.summary}</small>
           </button>
         ))}
@@ -89,57 +109,75 @@ export const AgentLab: React.FC = () => {
 
       <section
         className={styles.lab}
-        aria-label={`${scenario.name} architecture visualization`}
+        aria-label={`${scenario.name} interactive system walkthrough`}
       >
         <div className={styles.labHeader}>
           <div>
             <span className={styles.kicker}>
-              ARCHITECTURE TRACE / {scenario.id.toUpperCase()}
+              SYSTEM STORY / {scenario.id.toUpperCase()}
             </span>
             <h2>{scenario.name}</h2>
+            <p>{scenario.problem}</p>
           </div>
           <span
             className={`${styles.status} ${playing ? styles.running : ''} ${
-              finished ? styles.complete : ''
+              completed ? styles.complete : ''
             }`}
           >
             <span />
-            {finished
-              ? 'Trace complete'
+            {completed
+              ? 'Story complete'
               : playing
-              ? 'Running trace'
-              : activeStep >= 0
-              ? 'Paused'
-              : 'Ready to explore'}
+              ? 'Playing story'
+              : `Step ${selectedStep + 1} of ${scenario.steps.length}`}
           </span>
         </div>
-        <div className={styles.prompt}>
-          <span>INPUT</span>
-          <p>{scenario.prompt}</p>
+
+        <div
+          className={styles.progressTrack}
+          role="progressbar"
+          aria-label="Story progress"
+          aria-valuenow={Math.round(progress)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <span style={{ width: `${progress}%` }} />
         </div>
-        <div className={styles.pipeline}>
-          {scenario.nodes.map((item, index) => (
+
+        <div className={styles.pipeline} role="group" aria-label="Story steps">
+          {scenario.steps.map((item, index) => (
             <div className={styles.nodeSegment} key={item.id}>
               <button
                 type="button"
                 className={`${styles.node} ${
-                  index === selectedNode ? styles.selectedNode : ''
-                } ${index <= activeStep ? styles.reachedNode : ''}`}
-                onClick={() => setSelectedNode(index)}
-                aria-pressed={selectedNode === index}
-                aria-label={`${item.name}: ${item.description}`}
+                  index === selectedStep ? styles.selectedNode : ''
+                } ${index <= reached ? styles.reachedNode : ''}`}
+                onClick={() => selectStep(index)}
+                aria-pressed={selectedStep === index}
+                aria-describedby={`lab-step-${scenario.id}-${item.id}`}
               >
                 <span className={styles.nodeNumber}>0{index + 1}</span>
-                <span className={styles.nodeIcon}>
-                  <PlaygroundIcon name={nodeIcons[item.id]} size={26} />
+                <span
+                  className={styles.nodeIcon}
+                  style={{ color: item.accent }}
+                >
+                  <PlaygroundIcon name={item.icon} size={24} />
                 </span>
-                <span className={styles.nodeName}>{item.name}</span>
-                <span className={styles.nodeType}>{item.type}</span>
-                <span className={styles.nodeState}>
+                <span className={styles.nodeName}>{item.kind}</span>
+                <span className={styles.nodeType}>
+                  {item.label.split(' / ')[1]}
+                </span>
+                <span className={styles.nodeState} aria-hidden="true">
                   {index < activeStep ? '✓' : index === activeStep ? '●' : '○'}
                 </span>
+                <span
+                  id={`lab-step-${scenario.id}-${item.id}`}
+                  className={styles.stepDescription}
+                >
+                  {item.title}. {item.summary}
+                </span>
               </button>
-              {index < scenario.nodes.length - 1 && (
+              {index < scenario.steps.length - 1 && (
                 <div
                   className={`${styles.connector} ${
                     index < activeStep ? styles.activeConnector : ''
@@ -147,65 +185,135 @@ export const AgentLab: React.FC = () => {
                   aria-hidden="true"
                 >
                   <span />
-                  <PlaygroundIcon name="arrow" size={17} />
+                  <PlaygroundIcon name="arrow" size={16} />
                 </div>
               )}
             </div>
           ))}
         </div>
-        <div className={styles.traceDetails}>
-          <div>
-            <span className={styles.detailKicker}>
-              SELECTED COMPONENT / {node.type.toUpperCase()}
-            </span>
-            <h3>{node.name}</h3>
-            <p>{node.description}</p>
-            <span className={styles.technology}>{node.tech}</span>
-          </div>
-          <div
-            className={`${styles.response} ${
-              finished ? styles.visibleResponse : ''
-            }`}
-            aria-live="polite"
+
+        <div className={styles.storyGrid}>
+          <article
+            className={styles.stepCard}
+            style={{ '--step-accent': step.accent } as React.CSSProperties}
           >
-            <span>
-              <PlaygroundIcon name="sparkles" size={16} /> OUTCOME
+            <span className={styles.detailKicker}>
+              {step.label} · {step.kind.toUpperCase()}
             </span>
-            <p>
-              {finished
-                ? scenario.response
-                : 'Run the complete trace to see the scenario outcome.'}
-            </p>
+            <h3>{step.title}</h3>
+            <p className={styles.stepSummary}>{step.summary}</p>
+            <p className={styles.stepDetail}>{step.detail}</p>
+            <div className={styles.payload}>
+              {step.payload.map((item) => (
+                <div key={item.label}>
+                  <span>{item.label}</span>
+                  <code>{item.value}</code>
+                </div>
+              ))}
+            </div>
+          </article>
+          <aside className={styles.tracePanel}>
+            <div className={styles.traceHeader}>
+              <span>EVENT TRACE</span>
+              <span>
+                {trace.length} / {scenario.steps.length}
+              </span>
+            </div>
+            <div className={styles.traceList}>
+              {trace.map((item, index) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  onClick={() => selectStep(index)}
+                  className={
+                    index === selectedStep ? styles.activeTrace : undefined
+                  }
+                >
+                  <span
+                    className={styles.traceDot}
+                    style={{ background: item.accent }}
+                  />
+                  <span>
+                    <strong>{item.kind}</strong>
+                    <small>{item.label}</small>
+                  </span>
+                  {index < trace.length - 1 && (
+                    <span className={styles.traceLine} />
+                  )}
+                </button>
+              ))}
+              {!completed && (
+                <span className={styles.waiting}>
+                  <span className={styles.traceDot} />{' '}
+                  {playing
+                    ? 'Next event arriving…'
+                    : 'Continue the story to see the next event.'}
+                </span>
+              )}
+            </div>
+          </aside>
+        </div>
+
+        <div className={styles.outcome}>
+          <div className={styles.outcomeIcon}>
+            <PlaygroundIcon name="check" size={19} />
+          </div>
+          <div>
+            <span>{completed ? 'WHAT CHANGED' : 'THE DESTINATION'}</span>
+            <p>{scenario.outcome}</p>
+            <small>{scenario.outcomeMetric}</small>
           </div>
         </div>
+
         <div className={styles.controls}>
           <button
             type="button"
             className={styles.primaryControl}
-            onClick={playing ? () => setPlaying(false) : run}
+            onClick={
+              playing
+                ? () => setPlaying(false)
+                : () => {
+                    if (completed) reset()
+                    setPlaying(true)
+                  }
+            }
           >
             <PlaygroundIcon name={playing ? 'pause' : 'play'} size={16} />
             {playing
-              ? 'Pause trace'
-              : finished
-              ? 'Run again'
-              : activeStep >= 0
-              ? 'Continue trace'
-              : 'Run trace'}
+              ? 'Pause story'
+              : completed
+              ? 'Play again'
+              : activeStep > 0
+              ? 'Continue story'
+              : 'Play the story'}
           </button>
-          <button type="button" onClick={next} disabled={finished}>
+          <button type="button" onClick={next} disabled={completed}>
             <PlaygroundIcon name="next" size={16} /> Next step
           </button>
           <button type="button" onClick={reset}>
-            <PlaygroundIcon name="reset" size={16} /> Reset
+            <PlaygroundIcon name="reset" size={16} /> Start over
           </button>
-          <span>Tip: select any node to inspect its role.</span>
+          <span>
+            Tip: click any event to inspect its input, reasoning, and evidence.
+          </span>
         </div>
       </section>
-      <p className={styles.disclaimer}>
-        A visual explanation of representative architecture patterns, not a live
-        production system or a simulation of private infrastructure.
-      </p>
+      <div className={styles.sources}>
+        <p className={styles.disclaimer}>{scenario.sourceNote}</p>
+        <div>
+          {scenario.sources.map((source) => (
+            <a
+              href={source.url}
+              target="_blank"
+              rel="noreferrer"
+              key={source.url}
+            >
+              {source.label}
+              <PlaygroundIcon name="external" size={13} />
+            </a>
+          ))}
+        </div>
+      </div>
     </PlaygroundLayout>
   )
 }

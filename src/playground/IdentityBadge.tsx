@@ -42,9 +42,7 @@ export const IdentityBadge: React.FC = () => {
               className={styles.badge}
               onClick={() => setFlipped((value) => !value)}
               aria-pressed={flipped}
-              aria-label={`Sabyasachi Seal identity badge. ${
-                flipped ? 'Show front' : 'Show back'
-              }`}
+              aria-describedby="badge-flip-instructions"
             >
               <span className={styles.front} aria-hidden={flipped}>
                 <span className={styles.cardHeader}>
@@ -104,7 +102,7 @@ export const IdentityBadge: React.FC = () => {
               </span>
             </button>
           </div>
-          <p className={styles.interactionHint}>
+          <p className={styles.interactionHint} id="badge-flip-instructions">
             <PlaygroundIcon name="sparkles" size={16} />
             {flipped
               ? 'A little less formal. A little more me.'

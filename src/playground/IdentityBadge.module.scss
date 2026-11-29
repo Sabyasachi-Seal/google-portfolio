@@ -2,10 +2,14 @@
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: clamp(28px, 5vw, 70px);
   align-items: center;
   padding: clamp(20px, 4vw, 46px) 0;
+
+  > * {
+    min-width: 0;
+  }
 }
 
 .stage {
@@ -14,6 +18,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  min-width: 0;
   min-height: 600px;
   padding: 66px 24px 26px;
   border: 1px solid transparent;
@@ -172,6 +177,9 @@
   box-shadow: 0 0 0 1px #d7e3f3;
 
   img {
+    display: block;
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
     object-fit: cover;
   }
@@ -459,19 +467,175 @@
   }
 }
 
+@media (max-width: 850px) {
+  .workspace {
+    padding-bottom: 54px;
+  }
+}
+
 @media (max-width: 400px) {
+  .workspace {
+    padding-top: 18px;
+    padding-bottom: 54px;
+  }
+
   .stage {
-    padding-right: 15px;
-    padding-left: 15px;
+    min-height: 545px;
+    padding: 48px 12px 22px;
+    border-radius: 20px;
   }
 
   .badgeWrap {
-    width: 280px;
+    width: min(280px, 100%);
     height: 440px;
+  }
+
+  .front {
+    padding: 18px 17px 13px;
   }
 
   .identityName {
     font-size: 26px;
+  }
+
+  .back {
+    padding: 22px 19px 17px;
+  }
+
+  .backTitle {
+    font-size: 23px;
+  }
+
+  .details {
+    padding: 0;
+  }
+
+  .details h2 {
+    font-size: 28px;
+  }
+
+  .links a {
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 850px) {
+  .stage {
+    padding-bottom: 86px;
+  }
+}
+
+@media (max-width: 320px) {
+  .stage {
+    min-height: 525px;
+    padding: 42px 10px 82px;
+  }
+
+  .badgeWrap {
+    height: 408px;
+  }
+
+  .front {
+    padding: 14px 14px 12px;
+  }
+
+  .photoWrap {
+    width: 128px;
+    height: 128px;
+    margin-top: 14px;
+  }
+
+  .identityName {
+    margin-top: 17px;
+    font-size: 24px;
+  }
+
+  .identityRole {
+    font-size: 13px;
+  }
+
+  .location {
+    margin-top: 9px;
+    font-size: 9px;
+  }
+
+  .back {
+    padding: 17px 15px 13px;
+  }
+
+  .backKicker {
+    font-size: 8px;
+  }
+
+  .backTitle {
+    margin-top: 12px;
+    font-size: 21px;
+  }
+
+  .interests {
+    gap: 5px;
+    margin-top: 14px;
+
+    span {
+      padding: 5px 6px;
+      font-size: 8px;
+    }
+  }
+
+  .quote {
+    margin-top: 15px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .signature {
+    margin-top: 10px;
+    font-size: 25px;
+  }
+
+  .flipHint {
+    padding-top: 10px;
+    font-size: 8px;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 280px) {
+  .front {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  .cardHeader {
+    gap: 7px;
+
+    b {
+      font-size: 11px;
+    }
+
+    small {
+      font-size: 6px;
+      letter-spacing: 0.11em;
+    }
+  }
+
+  .cardHeader > span:nth-child(2) {
+    min-width: 0;
+  }
+
+  .cardHeader small {
+    letter-spacing: 0.07em;
+  }
+
+  .brandMark {
+    flex-shrink: 0;
+    width: 29px;
+    height: 29px;
+  }
+
+  .identityName {
+    font-size: 23px;
   }
 }
 
