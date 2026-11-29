@@ -11,7 +11,7 @@ export const userInfo = {
   education: 'Bachelor of Technology (TMSL, 2024)',
   skills: ['Python', 'Data Analysis', 'DevOps', 'Cloud'],
   linkedin: 'https://www.linkedin.com/in/sabyasachi-seal-4461711bb/',
-  website: 'http://sabyasachiseal.com',
+  website: 'https://www.sabyasachiseal.com/',
 }
 
 export const chatprompt =

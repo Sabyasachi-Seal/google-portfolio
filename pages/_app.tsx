@@ -16,6 +16,13 @@ import { Landing } from 'src/screens'
 import { useRouter } from 'next/router'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import { Analytics } from '@vercel/analytics/react'
+import {
+  pageSeo,
+  profileStructuredData,
+  siteName,
+  siteUrl,
+  socialImage,
+} from 'constants/seo'
 
 const luckyQueries = [
   'Show me an interesting Sabyasachi project',
@@ -42,6 +49,10 @@ function GoogleSearch({ Component, pageProps }: AppProps) {
   )
   const searchText = useSearchText(1000, landing && isLandingTyping)
   const searchRef = useRef<HTMLInputElement>(null)
+  const seo = pageSeo[router.pathname] || pageSeo['/']
+  const canonicalUrl =
+    router.pathname === '/' ? `${siteUrl}/` : `${siteUrl}${router.pathname}`
+  const ogImageAlt = `${siteName}, GenAI and ML Engineer`
 
   useEffect(() => {
     const focus = async () => {
@@ -138,21 +149,66 @@ function GoogleSearch({ Component, pageProps }: AppProps) {
       <SpeedInsights route={router.pathname} />
       <Compose components={[ThemeContextProvider]}>
         <Head>
-          <title>Sabyasachi Seal - Google Search</title>
+          <title>{seo.title}</title>
           <meta
             name="viewport"
             content="width=device-width, initial-scale=1, viewport-fit=cover"
           />
+          <meta name="description" content={seo.description} />
+          <meta name="author" content={siteName} />
           <meta
-            name="description"
-            content="Personal website of Sabyasachi Seal themed after google search"
+            name="robots"
+            content="index, follow, max-image-preview:large"
           />
+          <link rel="canonical" href={canonicalUrl} key="canonical" />
+          <meta
+            property="og:type"
+            content={router.pathname === '/' ? 'profile' : 'website'}
+            key="og:type"
+          />
+          <meta property="og:site_name" content={siteName} />
+          <meta property="og:locale" content="en_IN" />
+          <meta property="og:url" content={canonicalUrl} key="og:url" />
+          <meta property="og:title" content={seo.title} key="og:title" />
+          <meta
+            property="og:description"
+            content={seo.description}
+            key="og:description"
+          />
+          <meta property="og:image" content={socialImage} key="og:image" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={ogImageAlt} />
+          <meta property="profile:first_name" content="Sabyasachi" />
+          <meta property="profile:last_name" content="Seal" />
+          <meta property="profile:username" content="sabyasachiseal" />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={seo.title} key="twitter:title" />
+          <meta
+            name="twitter:description"
+            content={seo.description}
+            key="twitter:description"
+          />
+          <meta
+            name="twitter:image"
+            content={socialImage}
+            key="twitter:image"
+          />
+          <meta name="twitter:image:alt" content={ogImageAlt} />
           <meta
             name="google-site-verification"
             content="jTRTtqSEQc13By4SUDwI-AMNG7LzDbbevmZjJSxFATM"
           />
           <link rel="icon" href="/favicon.ico" />
           <meta name="referrer" content="no-referrer" />
+          {router.pathname === '/' && (
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify(profileStructuredData),
+              }}
+            />
+          )}
         </Head>
         <div className="root">
           <AmbientBubbles muted={!landing} />

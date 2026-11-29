@@ -26,7 +26,12 @@ const moonIcon = (
 export const ThemeButton: React.FC = () => {
   const { theme, toggleTheme } = useContext(ThemeContext)
   return (
-    <button className={styles.button} onClick={toggleTheme}>
+    <button
+      type="button"
+      className={styles.button}
+      aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
+      onClick={toggleTheme}
+    >
       {theme === 'dark' ? sunIcon : moonIcon}
     </button>
   )

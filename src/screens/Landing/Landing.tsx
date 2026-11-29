@@ -68,8 +68,13 @@ export const Landing: React.FC<LandingProps> = ({
         <div className={styles.logo}>
           <Logo />
         </div>
+        <h1 className={styles.identity}>Sabyasachi Seal</h1>
+        <p className={styles.role}>
+          GenAI &amp; ML Engineer at Tata Consultancy Services
+        </p>
         <p className={styles.tagline}>
-          Search my work, experience, skills, and the things I&apos;m building.
+          Explore my work in AI, cloud and DevOps, plus my projects, writing,
+          experience, and the things I&apos;m building.
         </p>
         <div
           className={classNames(styles.searchArea, {

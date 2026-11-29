@@ -64,7 +64,7 @@ export const LandingHeader: React.FC = () => {
           {dots}
           <AuthenticateButton
             onClick={() => setIsSiteInfoOpen(true)}
-            aria-label="About this portfolio"
+            aria-label="About this site"
             aria-haspopup="dialog"
             aria-expanded={isSiteInfoOpen}
           >

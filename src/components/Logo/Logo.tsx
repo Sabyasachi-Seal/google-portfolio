@@ -16,7 +16,7 @@ export const Logo: React.FC<Props> = ({ height = 92, width = 272 }) => {
       priority
       height={height}
       width={width}
-      alt="themed-logo"
+      alt=""
       src={
         theme === 'light' ? `/images/google_light.png` : `/images/google.png`
       }

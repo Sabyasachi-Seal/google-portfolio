@@ -85,7 +85,7 @@ export const About: React.FC = () => {
             {globe}
             <a
               target="_blank"
-              href="http://google.sabyasachiseal.com"
+              href="https://www.sabyasachiseal.com/"
               rel="noreferrer"
             >
               sabyasachiseal.com
