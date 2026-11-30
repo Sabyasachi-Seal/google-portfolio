@@ -109,6 +109,41 @@
       border-color: #b4d2ff;
       color: #f0f6ff;
     }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+  }
+}
+
+.hoverPreview {
+  position: absolute;
+  z-index: 4;
+  right: 23px;
+  bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: min(290px, calc(100% - 46px));
+  padding: 13px;
+  border: 1px solid #4d698b;
+  border-radius: 9px;
+  color: #c6d9f5;
+  background: #102037f2;
+  font-size: 11px;
+  line-height: 1.55;
+  pointer-events: none;
+
+  strong {
+    color: #f0f6ff;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  small {
+    color: #a4bcdf;
+    font-size: 10px;
   }
 }
 
@@ -352,6 +387,12 @@
   .selectedSummary {
     align-items: flex-start;
     flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 800px) {
+  .hoverPreview {
+    display: none;
   }
 }
 

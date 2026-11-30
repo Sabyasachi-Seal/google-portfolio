@@ -19,7 +19,7 @@ export const SkillGraph: React.FC = () => {
     useState<(typeof skillCategories)[number]>('All')
   const [focus, setFocus] = useState(false)
   const [zoomed, setZoomed] = useState(false)
-  const [is3D, setIs3D] = useState(false)
+  const [is3D, setIs3D] = useState(true)
   const selected =
     graphNodes.find((node) => node.id === selectedId) ?? graphNodes[0]
   const neighbors = useMemo(
@@ -97,7 +97,7 @@ export const SkillGraph: React.FC = () => {
 
   const select = useCallback((node: SkillNode) => {
     setSelectedId(node.id)
-    setFocus(false)
+    setFocus(true)
     setZoomed(true)
   }, [])
 

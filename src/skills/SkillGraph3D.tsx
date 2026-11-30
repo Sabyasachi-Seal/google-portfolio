@@ -17,6 +17,9 @@ interface SkillGraph3DProps {
 
 interface GraphNode3D extends SkillNode {
   mesh: THREE.Group
+  core: THREE.Mesh
+  halo: THREE.Mesh
+  label: THREE.Sprite
 }
 
 interface GraphScene {
@@ -25,10 +28,13 @@ interface GraphScene {
   controls: OrbitControls
   graphNodes: GraphNode3D[]
   edgeObjects: THREE.Line[]
+  refreshHighlights: () => void
   reset: () => void
   zoom: (direction: 1 | -1) => void
   render: () => void
   suspend: () => void
+  previewNode: (node: SkillNode | null) => void
+  setSpinning: (spinning: boolean) => void
 }
 
 const makeLabel = (text: string, color: string, subtitle: string) => {
@@ -96,10 +102,18 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
   const sceneRef = useRef<GraphScene | null>(null)
   const scheduleRenderRef = useRef<() => void>(() => undefined)
   const motionAllowedRef = useRef(true)
+  const spinningRef = useRef(true)
+  const hoveredRef = useRef<SkillNode | null>(null)
+  const onSelectRef = useRef(onSelect)
+  onSelectRef.current = onSelect
   const { asteroidActive } = useExperience()
   const [reducedMotion, setSystemReducedMotion] = useState(false)
   const [error, setError] = useState(false)
-  const motionAllowed = !reducedMotion
+  const [spinning, setSpinning] = useState(true)
+  const [hovered, setHovered] = useState<SkillNode | null>(null)
+  const [sceneReady, setSceneReady] = useState(0)
+  const motionAllowed = !reducedMotion && spinning
+  const activeSpin = !reducedMotion && spinning
   const visibleNodes = useMemo(
     () =>
       nodes.filter((node) => category === 'All' || node.category === category),
@@ -107,6 +121,10 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
   )
   const selected =
     visibleNodes.find((node) => node.id === selectedId) ?? visibleNodes[0]
+  const selectedRef = useRef(selected)
+  const focusRef = useRef(focus)
+  selectedRef.current = selected
+  focusRef.current = focus
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -119,12 +137,22 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
   useEffect(() => {
     motionAllowedRef.current = motionAllowed
     const scene = sceneRef.current
-    if (scene) scene.controls.enableDamping = motionAllowed
+    scene?.previewNode(hovered)
+    hoveredRef.current = hovered
+    scene?.setSpinning(spinning)
+    if (scene) scene.controls.enableDamping = !reducedMotion
     const active =
       !document.hidden && !document.querySelector('[data-asteroid-ui]')
     if (active) scheduleRenderRef.current()
     else sceneRef.current?.suspend()
-  }, [motionAllowed, asteroidActive])
+  }, [
+    motionAllowed,
+    asteroidActive,
+    reducedMotion,
+    spinning,
+    hovered,
+    sceneReady,
+  ])
 
   useEffect(() => {
     const mount = mountRef.current
@@ -138,6 +166,8 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       return
     }
     renderer.setClearColor('#0b1423')
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    renderer.setSize(mount.clientWidth, mount.clientHeight)
     mount.appendChild(renderer.domElement)
     renderer.domElement.setAttribute(
       'aria-label',
@@ -150,16 +180,20 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
     scene.fog = new THREE.FogExp2('#0b1423', 0.035)
     const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 120)
     const controls = new OrbitControls(camera, renderer.domElement)
-    controls.enableDamping = motionAllowedRef.current
+    controls.enableDamping = !window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
     controls.dampingFactor = 0.075
+    controls.autoRotate = false
+    controls.autoRotateSpeed = 0.7
     controls.minDistance = 8
     controls.maxDistance = 60
     controls.maxPolarAngle = Math.PI * 0.87
     controls.target.set(0, 0, 0)
     const reset = () => {
       const distance =
-        mount.clientWidth < 480 ? 38 : mount.clientWidth < 800 ? 30 : 25.5
-      camera.position.set(0, 6, distance)
+        mount.clientWidth < 480 ? 22 : mount.clientWidth < 800 ? 23 : 21
+      camera.position.set(0, 8.5, distance)
       controls.target.set(0, 0, 0)
       controls.update()
       scheduleRenderRef.current()
@@ -212,6 +246,8 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
         group.add(mesh)
         const label = makeLabel(node.name, node.color, node.category)
         label.position.set(0, 0.74, 0)
+        label.userData.nodeId = node.id
+        meshes.push(label)
         group.add(label)
         const halo = new THREE.Mesh(
           new THREE.SphereGeometry(node.featured ? 0.59 : 0.46, 20, 16),
@@ -225,7 +261,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
         group.add(halo)
         graph.add(group)
         meshes.push(mesh)
-        graphNodes.push({ ...node, mesh: group })
+        graphNodes.push({ ...node, mesh: group, core: mesh, halo, label })
       })
     }
 
@@ -272,10 +308,21 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       group.add(core)
       const label = makeLabel(central.name, central.color, central.category)
       label.position.set(0, 1.15, 0)
+      label.userData.nodeId = central.id
+      meshes.push(label)
       group.add(label)
       graph.add(group)
-      graphNodes.push({ ...central, mesh: group })
-      meshes.push(core)
+      const halo = new THREE.Mesh(
+        new THREE.SphereGeometry(0.92, 20, 16),
+        new THREE.MeshBasicMaterial({
+          color: central.color,
+          transparent: true,
+          opacity: 0.08,
+          depthWrite: false,
+        })
+      )
+      group.add(halo)
+      graphNodes.push({ ...central, mesh: group, core, halo, label })
     }
 
     const positions = new Map(
@@ -328,11 +375,68 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
     )
     scene.add(stars)
 
-    const raycaster = new THREE.Raycaster()
-    const pointer = new THREE.Vector2()
+    // Relationship traffic uses the existing edge curves, not a second graph.
+    const traffic = edgeObjects.map((line, index) => {
+      const geometry = line.geometry as THREE.BufferGeometry
+      const positions = geometry.getAttribute('position')
+      const curve = new THREE.CatmullRomCurve3(
+        Array.from({ length: positions.count }, (_, point) =>
+          new THREE.Vector3().fromBufferAttribute(positions, point)
+        )
+      )
+      const marker = new THREE.Mesh(
+        new THREE.SphereGeometry(0.075, 8, 6),
+        new THREE.MeshBasicMaterial({ color: '#b9d8ff' })
+      )
+      graph.add(marker)
+      return { marker, curve, offset: index / Math.max(1, edgeObjects.length) }
+    })
+    const terrain = new THREE.GridHelper(30, 24, '#365781', '#1d3452')
+    const terrainMaterial = terrain.material as THREE.Material
+    terrainMaterial.transparent = true
+    terrainMaterial.opacity = 0.23
+    terrain.position.y = -6
+    terrain.rotation.x = 0.17
+    scene.add(terrain)
+
     let pointerDown = { x: 0, y: 0 }
+    let hoveredId: string | null = null
+    const pick = (event: PointerEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect()
+      graph.updateMatrixWorld(true)
+      camera.updateMatrixWorld(true)
+      let closest: SkillNode | undefined
+      let nearest = 42 * 42
+      graphNodes.forEach((node) => {
+        const point = node.mesh
+          .getWorldPosition(new THREE.Vector3())
+          .project(camera)
+        const x = rect.left + ((point.x + 1) / 2) * rect.width
+        const y = rect.top + ((1 - point.y) / 2) * rect.height
+        const distance = (event.clientX - x) ** 2 + (event.clientY - y) ** 2
+        if (distance < nearest) {
+          nearest = distance
+          closest = node
+        }
+      })
+      return closest ?? null
+    }
     const onPointerDown = (event: PointerEvent) => {
       pointerDown = { x: event.clientX, y: event.clientY }
+    }
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
+      const node = pick(event)
+      const id = node?.id ?? null
+      if (id !== hoveredId) {
+        hoveredId = id
+        setHovered(node)
+        renderer.domElement.style.cursor = node ? 'pointer' : 'grab'
+      }
+    }
+    const onPointerLeave = () => {
+      hoveredId = null
+      setHovered(null)
     }
     const onPointerUp = (event: PointerEvent) => {
       if (
@@ -342,14 +446,8 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
         ) > 6
       )
         return
-      const rect = renderer.domElement.getBoundingClientRect()
-      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
-      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
-      raycaster.setFromCamera(pointer, camera)
-      const hits = raycaster.intersectObjects(meshes, false)
-      const id = hits[0]?.object.userData.nodeId as string | undefined
-      const node = visibleNodes.find((item) => item.id === id)
-      if (node) onSelect(node)
+      const node = pick(event)
+      if (node) onSelectRef.current(node)
     }
     const zoom = (direction: 1 | -1) => {
       const offset = camera.position.clone().sub(controls.target)
@@ -385,7 +483,14 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
     }
     renderer.domElement.addEventListener('pointerdown', onPointerDown)
     renderer.domElement.addEventListener('pointerup', onPointerUp)
+    renderer.domElement.addEventListener('pointermove', onPointerMove)
+    renderer.domElement.addEventListener('pointerleave', onPointerLeave)
     renderer.domElement.addEventListener('keydown', onKeyDown)
+    const onControlStart = () => {
+      setSpinning(false)
+    }
+
+    controls.addEventListener('start', onControlStart)
 
     const resize = () => {
       const width = mount.clientWidth
@@ -395,33 +500,121 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       )
       renderer.setSize(width, height)
       camera.aspect = width / height
-      camera.fov = width < 600 ? 50 : 43
+      camera.fov = width < 600 ? 64 : 43
       camera.updateProjectionMatrix()
       scheduleRenderRef.current()
     }
     resize()
     const observer = new ResizeObserver(resize)
     observer.observe(mount)
+    let animationId = 0
+    let disposed = false
+    let contextLost = false
+    let inViewport = true
+    let lastFrame = performance.now()
+    let trafficTime = 0
+    const render = () => renderer.render(scene, camera)
+    const applyHighlights = () => {
+      const active = hoveredRef.current ?? selectedRef.current
+      const mobileView = mount.clientWidth < 480
+      const visibleLabelIds = new Set<string>()
+      if (hoveredRef.current) visibleLabelIds.add(active.id)
+      else {
+        visibleLabelIds.add(active.id)
+        const screenLabels = graphNodes
+          .filter((node) => node.id !== active.id)
+          .map((node) => ({
+            node,
+            point: node.mesh
+              .getWorldPosition(new THREE.Vector3())
+              .project(camera),
+          }))
+          .sort((a, b) => b.point.z - a.point.z)
+        const placed: Array<{ x: number; y: number }> = []
+        screenLabels.forEach(({ node, point }) => {
+          if (visibleLabelIds.size >= (mobileView ? 3 : 7) || point.z > 1)
+            return
+          if (
+            placed.some(
+              (other) =>
+                Math.abs(other.x - point.x) < 0.22 &&
+                Math.abs(other.y - point.y) < 0.11
+            )
+          )
+            return
+          visibleLabelIds.add(node.id)
+          placed.push(point)
+        })
+      }
+      const connected = new Set([active.id])
+      const connectedEdges = new Set<THREE.Line>()
+      edgeObjects.forEach((line) => {
+        const edge = line.userData.edge as SkillEdge
+        if (edge.from === active.id) connected.add(edge.to)
+        if (edge.to === active.id) connected.add(edge.from)
+        const isConnected = edge.from === active.id || edge.to === active.id
+        if (isConnected) connectedEdges.add(line)
+        const material = line.material as THREE.LineBasicMaterial
+        material.color.set(isConnected ? '#b4d2ff' : '#6081ae')
+        material.opacity = isConnected
+          ? 0.9
+          : focusRef.current || hoveredRef.current
+          ? 0.08
+          : 0.3
+      })
+      traffic.forEach((item, index) => {
+        const material = item.marker.material as THREE.MeshBasicMaterial
+        const lit = connectedEdges.has(edgeObjects[index])
+        material.color.set(lit ? '#ffffff' : '#83b6f4')
+        item.marker.scale.setScalar(lit ? 1.7 : 1)
+      })
+      graphNodes.forEach((node) => {
+        const isActive = node.id === active.id
+        const related = connected.has(node.id)
+        node.mesh.scale.setScalar(isActive ? 1.22 : 1)
+        const material = node.core.material as THREE.MeshStandardMaterial
+        material.emissiveIntensity = isActive ? 1.05 : related ? 0.45 : 0.1
+        material.transparent = true
+        material.opacity = related ? 1 : hoveredRef.current ? 0.16 : 0.65
+        const haloMaterial = node.halo.material as THREE.MeshBasicMaterial
+        haloMaterial.opacity = isActive ? 0.3 : related ? 0.07 : 0.01
+        const labelMaterial = node.label.material as THREE.SpriteMaterial
+        labelMaterial.opacity = visibleLabelIds.has(node.id)
+          ? 1
+          : hoveredRef.current && related
+          ? 0.35
+          : hoveredRef.current
+          ? 0.025
+          : 0.35
+      })
+    }
+    const previewNode = (node: SkillNode | null) => {
+      hoveredRef.current = node
+      applyHighlights()
+      render()
+    }
+    const setSpinning = (spinning: boolean) => {
+      spinningRef.current = spinning
+      controls.autoRotate = false
+    }
     sceneRef.current = {
       renderer,
       camera,
       controls,
       graphNodes,
       edgeObjects,
+      refreshHighlights: applyHighlights,
       reset,
       zoom,
-      render: () => renderer.render(scene, camera),
+      render,
+      previewNode,
+      setSpinning,
       suspend: () => {
         cancelAnimationFrame(animationId)
         animationId = 0
       },
     }
-
-    let animationId = 0
-    let disposed = false
-    let contextLost = false
-    let inViewport = true
-    const render = () => renderer.render(scene, camera)
+    setSceneReady((value) => value + 1)
     const canAnimate = () =>
       !disposed &&
       !contextLost &&
@@ -431,15 +624,26 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
     const animate = () => {
       animationId = 0
       if (!canAnimate()) return
-      const changed = controls.update()
+      const now = performance.now()
+      const delta = Math.min((now - lastFrame) / 1000, 0.05)
+      lastFrame = now
+      controls.update(delta)
       if (motionAllowedRef.current) {
-        stars.rotation.y += 0.0001
-        render()
-        animationId = requestAnimationFrame(animate)
-      } else if (changed) {
-        render()
-        animationId = requestAnimationFrame(animate)
-      } else render()
+        trafficTime += delta
+        stars.rotation.y += delta * 0.015
+        graph.rotation.y += delta * 0.18
+        terrain.rotation.z += delta * 0.018
+        traffic.forEach(({ marker, curve, offset }, index) => {
+          marker.position.copy(
+            curve.getPoint(
+              (trafficTime * (0.1 + (index % 3) * 0.025) + offset) % 1
+            )
+          )
+        })
+      }
+      applyHighlights()
+      render()
+      animationId = requestAnimationFrame(animate)
     }
     const schedule = () => {
       if (canAnimate() && !animationId)
@@ -480,6 +684,10 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       onContextRestored
     )
     controls.addEventListener('change', render)
+    applyHighlights()
+    traffic.forEach(({ marker, curve, offset }) => {
+      marker.position.copy(curve.getPoint(offset))
+    })
     scheduleRenderRef.current = schedule
     schedule()
 
@@ -497,10 +705,14 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
         onContextRestored
       )
       controls.removeEventListener('change', render)
+      controls.removeEventListener('start', onControlStart)
+
       controls.dispose()
       sceneRef.current = null
       renderer.domElement.removeEventListener('pointerdown', onPointerDown)
       renderer.domElement.removeEventListener('pointerup', onPointerUp)
+      renderer.domElement.removeEventListener('pointermove', onPointerMove)
+      renderer.domElement.removeEventListener('pointerleave', onPointerLeave)
       renderer.domElement.removeEventListener('keydown', onKeyDown)
       scene.traverse((object) => {
         if (object instanceof THREE.Sprite) {
@@ -524,35 +736,12 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       renderer.forceContextLoss()
       renderer.domElement.remove()
     }
-  }, [category, edges, onSelect, visibleNodes])
+  }, [category, edges, visibleNodes])
 
   useEffect(() => {
-    const scene = sceneRef.current
-    if (!scene || !selected) return
-    const connected = new Set([selected.id])
-    scene.edgeObjects.forEach((line) => {
-      const edge = line.userData.edge as SkillEdge
-      if (edge.from === selected.id) connected.add(edge.to)
-      if (edge.to === selected.id) connected.add(edge.from)
-      const isConnected = edge.from === selected.id || edge.to === selected.id
-      const material = line.material as THREE.LineBasicMaterial
-      material.color.set(isConnected ? '#b4d2ff' : '#6081ae')
-      material.opacity = isConnected ? 0.82 : focus ? 0.055 : 0.27
-    })
-    scene.graphNodes.forEach((node) => {
-      node.mesh.scale.setScalar(node.id === selected.id ? 1.16 : 1)
-      node.mesh.traverse((child) => {
-        if (!(child instanceof THREE.Mesh)) return
-        const material = child.material as THREE.MeshStandardMaterial
-        if (!material.emissive) return
-        material.transparent = true
-        material.opacity = focus && !connected.has(node.id) ? 0.18 : 1
-      })
-    })
-    scene.render()
-    if (motionAllowed) scheduleRenderRef.current()
-    else sceneRef.current?.suspend()
-  }, [focus, selected, motionAllowed])
+    sceneRef.current?.refreshHighlights()
+    sceneRef.current?.render()
+  }, [focus, selected])
 
   if (!selected) return null
   const selectedConnections = edges.filter(
@@ -571,11 +760,25 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
           <h2>Turn the system. Follow the connections.</h2>
         </div>
         <span className={styles.liveBadge}>
-          <span /> LIVE 3D
+          <span /> {reducedMotion ? 'STILL' : spinning ? 'SPINNING' : 'PAUSED'}
         </span>
       </div>
       <div className={styles.canvas} ref={mountRef} />
       <div className={styles.canvasTools}>
+        <button
+          type="button"
+          onClick={() => setSpinning((value) => !value)}
+          aria-pressed={activeSpin}
+          disabled={reducedMotion}
+          title={
+            reducedMotion
+              ? 'Motion is reduced by your device preference'
+              : undefined
+          }
+        >
+          <PlaygroundIcon name={activeSpin ? 'pause' : 'play'} size={13} />
+          {activeSpin ? 'Pause spin' : 'Resume spin'}
+        </button>
         <button type="button" onClick={() => sceneRef.current?.zoom(1)}>
           + Zoom in
         </button>
@@ -608,6 +811,19 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
           <PlaygroundIcon name="sparkles" size={14} /> Click a node to inspect
           it
         </span>
+      </div>
+      <div className={styles.hoverPreview} role="status" aria-live="polite">
+        {hoveredRef.current ? (
+          <div key={hoveredRef.current.id}>
+            <strong>{hoveredRef.current.name}</strong>
+            <span>{hoveredRef.current.description}</span>
+            <small>Click to pin this technology and its relationships.</small>
+          </div>
+        ) : (
+          <span>
+            Hover a node to preview it. Click to keep its details open.
+          </span>
+        )}
       </div>
       <div className={styles.relationshipPanel} aria-live="polite">
         <div>

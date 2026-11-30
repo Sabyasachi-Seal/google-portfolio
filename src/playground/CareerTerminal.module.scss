@@ -4,7 +4,7 @@
   display: flex;
   align-items: flex-start;
   gap: 11px;
-  margin: 15px 0 25px;
+  margin: 15px 0 20px;
 
   svg {
     flex-shrink: 0;
@@ -13,7 +13,7 @@
   }
 
   p {
-    max-width: 710px;
+    max-width: 760px;
     margin: 0;
     font-size: 13px;
     line-height: 1.7;
@@ -24,17 +24,99 @@
   }
 }
 
+.journeyControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 11px 13px;
+  border: 1px solid;
+  border-radius: 10px;
+
+  @include themed-styles {
+    background: themed-color(background-contrast);
+    border-color: themed-color(footer-border);
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 7px 11px;
+    border: 1px solid;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 11px;
+
+    @include themed-styles {
+      color: themed-color(text-body);
+      background: themed-color(background);
+      border-color: themed-color(footer-border);
+    }
+
+    &:hover:not(:disabled) {
+      border-color: #1a73e8;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+  }
+
+  .playButton {
+    color: #fff;
+    background: #1a73e8;
+    border-color: #1a73e8;
+  }
+
+  output {
+    min-width: 52px;
+    font-family: monospace;
+    font-size: 11px;
+    text-align: right;
+
+    @include themed-styles {
+      color: themed-color(text-body);
+    }
+  }
+}
+
+.progressTrack {
+  flex: 1;
+  min-width: 90px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 99px;
+
+  @include themed-styles {
+    background: themed-color(footer-border);
+  }
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #34a853;
+    transition: width 450ms ease;
+  }
+}
+
 .storyWorkspace {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  gap: clamp(24px, 4vw, 48px);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(22px, 3vw, 40px);
   align-items: start;
 }
 
 .graph {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
   min-width: 0;
 }
 
@@ -49,7 +131,7 @@
 }
 
 .graphHeader {
-  padding-bottom: 8px;
+  padding-bottom: 9px;
   border-bottom: 1px solid;
 
   @include themed-styles {
@@ -76,134 +158,171 @@
       background: currentColor;
     }
   }
-
-  @include themed-styles {
-    color: themed-color(text-low-contrast);
-  }
 }
 
 .legendMain {
-  @include themed-styles {
-    color: #1a73e8;
-  }
+  color: #1a73e8;
 }
 
 .legendBackend {
-  @include themed-styles {
-    color: #188038;
-  }
+  color: #188038;
 }
 
 .legendCommunity {
-  @include themed-styles {
-    color: #b06000;
+  color: #b06000;
+}
+
+:global(.theme-dark) {
+  .legendMain {
+    color: #8ab4f8;
+  }
+  .legendBackend {
+    color: #81c995;
+  }
+  .legendCommunity {
+    color: #fdd663;
   }
 }
 
+.branchGraph {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mainTrack,
+.branchGraph path {
+  fill: none;
+  stroke: #1a73e8;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.branchGraph .track-backend {
+  stroke: #34a853;
+}
+
+.branchGraph .track-community {
+  stroke: #f9ab00;
+}
+
+.progressRoute {
+  fill: none;
+  stroke: #8ab4f8;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px #8ab4f855);
+}
+
+.traveler {
+  fill: #fff;
+  stroke: #1a73e8;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 5px #8ab4f8);
+}
+
+.graphMarker {
+  stroke-width: 3px;
+  fill: #1a73e8;
+  stroke: #1a73e8;
+}
+
+.activeMarker {
+  stroke: #8ab4f8;
+  fill: #1a73e8;
+}
+
+.marker-backend {
+  stroke: #34a853;
+}
+
+.marker-community {
+  stroke: #f9ab00;
+}
+
+.activeMarker.marker-backend {
+  fill: #34a853;
+}
+
+.activeMarker.marker-community {
+  fill: #f9ab00;
+}
+
 .timelineEntry {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: 45px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 12px;
 }
 
 .branchRail {
   position: relative;
-  display: flex;
-  justify-content: flex-start;
+  pointer-events: none;
 }
 
 .commitDot {
   position: absolute;
-  top: 22px;
-  left: 8px;
-  z-index: 2;
-  width: 12px;
-  height: 12px;
+  top: 21px;
+  left: 6px;
+  width: 15px;
+  height: 15px;
   border: 3px solid #1a73e8;
   border-radius: 50%;
+  transition: transform 250ms ease, background 250ms ease;
 
   @include themed-styles {
     background: themed-color(background);
   }
 }
 
-.branchLine {
-  position: absolute;
-  top: 0;
-  bottom: -14px;
-  left: 13px;
-  width: 2px;
+.lane-backend .commitDot {
+  left: 27px;
+  border-color: #34a853;
+}
+
+.lane-community .commitDot {
+  left: 27px;
+  border-color: #f9ab00;
+}
+
+.reached .commitDot {
   background: #1a73e8;
+  box-shadow: 0 0 0 4px #1a73e81c;
 }
 
-.lane-main {
-  .branchLine {
-    box-shadow: 21px 0 #34a853;
-  }
+.lane-backend.reached .commitDot {
+  background: #34a853;
+  box-shadow: 0 0 0 4px #34a8531c;
 }
 
-.lane-backend {
-  .commitDot {
-    left: 29px;
-    border-color: #34a853;
-  }
-
-  .branchLine {
-    box-shadow: 21px 0 #34a853;
-  }
+.lane-community.reached .commitDot {
+  background: #f9ab00;
+  box-shadow: 0 0 0 4px #f9ab001c;
 }
 
-.lane-community {
-  .commitDot {
-    left: 29px;
-    border-color: #f9ab00;
-  }
-
-  .branchLine {
-    box-shadow: 21px 0 #f9ab00;
-  }
-}
-
-.mergeFromMain,
-.mergeToMain {
-  position: absolute;
-  z-index: 1;
-  left: 13px;
-  width: 23px;
-  height: 28px;
-  border: 2px solid #34a853;
-  border-top: 0;
-  border-left: 0;
-  border-radius: 0 0 14px;
-}
-
-.mergeFromMain {
-  top: -14px;
-  transform: rotate(180deg);
-}
-
-.mergeToMain {
-  top: 0;
-}
-
-.lane-community {
-  .mergeToMain {
-    border-color: #f9ab00;
-  }
+.timelineEntry:has(.activeCommit) .commitDot {
+  transform: scale(1.3);
 }
 
 .commitCard {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 9px;
+  gap: 10px;
   width: 100%;
   padding: 19px 21px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 11px;
   font: inherit;
   text-align: left;
-  transition: transform 180ms ease, border-color 180ms ease;
+  transition: transform 180ms ease, border-color 180ms ease, opacity 180ms ease;
 
   @include themed-styles {
     color: themed-color(text-body);
@@ -243,34 +362,6 @@
   }
 }
 
-.commitRefs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  font-family: monospace;
-  font-size: 10px;
-}
-
-.commitHash,
-.changeCount {
-  padding: 3px 6px;
-  border: 1px solid;
-  border-radius: 4px;
-
-  @include themed-styles {
-    color: themed-color(text-low-contrast);
-    border-color: themed-color(footer-border);
-  }
-}
-
-.changeCount {
-  color: #188038;
-
-  :global(.theme-dark) & {
-    color: #81c995;
-  }
-}
-
 .commitSummary {
   font-size: 12px;
   line-height: 1.6;
@@ -280,7 +371,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 4px;
+  margin-top: 3px;
   font-size: 11px;
 
   @include themed-styles {
@@ -299,20 +390,45 @@
   box-shadow: 0 18px 45px #08122520;
 }
 
+.inspecting .commitCard:not(.activeCommit) {
+  opacity: 0.45;
+}
+
+.inspecting .activeCommit {
+  opacity: 1;
+}
+
 .diffHeader {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 12px 15px;
+  padding: 10px 15px;
   border-bottom: 1px solid #304058;
   color: #99adc9;
   background: #19253a;
   font-family: monospace;
   font-size: 10px;
+
+  > span:nth-child(2) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  button {
+    display: none;
+    flex-shrink: 0;
+    padding: 4px;
+    border: none;
+    color: #c7d5eb;
+    background: transparent;
+  }
 }
 
 .diffDots {
   display: flex;
+  flex-shrink: 0;
   gap: 5px;
 
   i {
@@ -324,6 +440,7 @@
 }
 
 .diffBranch {
+  flex-shrink: 0;
   margin-left: auto;
   color: #8ab4f8;
 }
@@ -362,10 +479,17 @@
   font-size: 11px;
 }
 
+.diffHunk {
+  padding: 8px 20px;
+  color: #a9c3e9;
+  background: #1a3150;
+  font-size: 10px;
+}
+
 .line-add,
 .line-context {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
+  grid-template-columns: 23px 12px minmax(0, 1fr);
   gap: 7px;
   padding: 9px 20px;
 
@@ -375,11 +499,16 @@
   }
 }
 
+.lineNumber {
+  color: #7f95b5;
+  text-align: right;
+}
+
 .line-add {
   color: #a5dfbd;
   background: #1e593529;
 
-  > span {
+  > span:nth-child(2) {
     color: #6cd38c;
   }
 }
@@ -419,6 +548,16 @@
   }
 }
 
+.mobileHint {
+  margin: 19px 0 0;
+  font-size: 11px;
+  line-height: 1.65;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+  }
+}
+
 @media (max-width: 900px) {
   .storyWorkspace {
     grid-template-columns: 1fr;
@@ -428,12 +567,39 @@
     position: relative;
     top: auto;
   }
+
+  .diffPanel:not(.expandedDiff) {
+    display: none;
+  }
+
+  .expandedDiff .diffHeader button {
+    display: inline-flex;
+  }
+
+  .inspecting .commitCard:not(.activeCommit) {
+    opacity: 1;
+  }
 }
 
 @media (max-width: 500px) {
+  .journeyControls {
+    gap: 6px;
+    padding: 9px;
+
+    button {
+      padding: 6px 8px;
+      font-size: 10px;
+    }
+  }
+
+  .progressTrack {
+    order: 5;
+    flex-basis: 100%;
+  }
+
   .timelineEntry {
-    grid-template-columns: 15px minmax(0, 1fr);
-    gap: 8px;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 6px;
   }
 
   .commitCard {
@@ -464,7 +630,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .commitCard {
+  .commitCard,
+  .commitDot,
+  .progressTrack span {
     transition: none;
   }
 }

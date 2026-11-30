@@ -70,6 +70,10 @@
   font-weight: 500;
   line-height: 1.3;
   text-align: center;
+
+  @include themed-styles {
+    color: themed-color(text-high-contrast);
+  }
 }
 
 .role {
@@ -222,6 +226,10 @@
 
 .profileCopy {
   max-width: 460px;
+
+  @include themed-styles {
+    color: themed-color(text-body);
+  }
 
   h2 {
     margin: 10px 0 15px;
