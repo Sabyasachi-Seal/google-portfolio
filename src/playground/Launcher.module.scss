@@ -90,6 +90,15 @@
   }
 }
 
+button.card {
+  font: inherit;
+  text-align: left;
+}
+
+.gameCard {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
 .cardTop {
   display: flex;
   align-items: center;

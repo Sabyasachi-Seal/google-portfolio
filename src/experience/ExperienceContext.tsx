@@ -4,19 +4,18 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 
 interface ExperienceContextValue {
   paletteOpen: boolean
   asteroidActive: boolean
-  readingMode: boolean
   notice: string
   openPalette: () => void
   closePalette: () => void
   startAsteroid: () => void
   closeAsteroid: () => void
-  toggleReadingMode: () => void
   notify: (message: string) => void
 }
 
@@ -27,8 +26,9 @@ export const ExperienceProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [asteroidActive, setAsteroidActive] = useState(false)
-  const [readingMode, setReadingMode] = useState(false)
   const [notice, setNotice] = useState('')
+  const scrollLocks = useRef(0)
+  const scrollPosition = useRef('')
 
   const openPalette = useCallback(() => {
     if (!asteroidActive) setPaletteOpen(true)
@@ -39,16 +39,21 @@ export const ExperienceProvider: React.FC<{ children: React.ReactNode }> = ({
     setAsteroidActive(true)
   }, [])
   const closeAsteroid = useCallback(() => setAsteroidActive(false), [])
-  const toggleReadingMode = useCallback(
-    () => setReadingMode((value) => !value),
-    []
-  )
-  const notify = useCallback((message: string) => setNotice(message), [])
-
   useEffect(() => {
-    document.body.classList.toggle('calm-mode', readingMode)
-    return () => document.body.classList.remove('calm-mode')
-  }, [readingMode])
+    if (paletteOpen || asteroidActive) {
+      if (scrollLocks.current === 0)
+        scrollPosition.current = document.body.style.overflow
+      scrollLocks.current += 1
+      document.body.style.overflow = 'hidden'
+    }
+    return () => {
+      scrollLocks.current = Math.max(0, scrollLocks.current - 1)
+      if (scrollLocks.current === 0)
+        document.body.style.overflow = scrollPosition.current
+    }
+  }, [paletteOpen, asteroidActive])
+
+  const notify = useCallback((message: string) => setNotice(message), [])
 
   useEffect(() => {
     if (!notice) return
@@ -72,25 +77,21 @@ export const ExperienceProvider: React.FC<{ children: React.ReactNode }> = ({
     () => ({
       paletteOpen,
       asteroidActive,
-      readingMode,
       notice,
       openPalette,
       closePalette,
       startAsteroid,
       closeAsteroid,
-      toggleReadingMode,
       notify,
     }),
     [
       paletteOpen,
       asteroidActive,
-      readingMode,
       notice,
       openPalette,
       closePalette,
       startAsteroid,
       closeAsteroid,
-      toggleReadingMode,
       notify,
     ]
   )

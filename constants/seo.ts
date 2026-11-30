@@ -52,8 +52,8 @@ export const pageSeo: Record<string, { title: string; description: string }> = {
     description: `A gallery for ${siteName}'s developer community, speaking, travel, music and moments beyond engineering.`,
   },
   '/playground/agent-lab': {
-    title: `Agentic AI Architecture Lab | ${siteName}`,
-    description: `Trace agentic AI workflows with ${siteName}: explore incident remediation, data-quality assistance and predictive maintenance architectures.`,
+    title: `Engineering Build Log | ${siteName}`,
+    description: `Inspect ${siteName}'s engineering case studies: real problems, architecture decisions, project evidence, and documented outcomes.`,
   },
   '/playground/surprises': {
     title: `Hidden Surprises | ${siteName}`,

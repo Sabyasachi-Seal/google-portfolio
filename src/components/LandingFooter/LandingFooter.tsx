@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { primaryNavigationRoutes } from 'constants/navigation'
 import styles from './LandingFooter.module.scss'
 
 export const LandingFooter: React.FC = () => {
@@ -10,12 +12,11 @@ export const LandingFooter: React.FC = () => {
         </div>
 
         <nav className={styles.navigation} aria-label="Footer navigation">
-          <a href="/">Overview</a>
-          <a href="/projects">Projects</a>
-          <a href="/skills">Skills</a>
-          <a href="/blogs">Blogs</a>
-          <a href="/videos">Videos</a>
-          <a href="/playground">Playground</a>
+          {primaryNavigationRoutes.map((item) => (
+            <Link href={item.route} key={item.id}>
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
         <div className={styles.links}>

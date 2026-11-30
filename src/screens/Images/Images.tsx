@@ -9,7 +9,7 @@ export const Images: NextPage = () => {
     <div className={styles.container}>
       {images.map((id) => (
         <div className={styles.block} key={id}>
-          <a href={`{id}`} target="_blank" rel="noreferrer">
+          <a href={id} target="_blank" rel="noreferrer">
             <div className={styles.image}>
               <Image
                 src={`${id}`}

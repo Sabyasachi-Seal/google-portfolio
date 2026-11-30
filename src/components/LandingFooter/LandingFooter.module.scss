@@ -57,6 +57,11 @@
 
 .navigation a,
 .links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 2px;
+
   @include themed-styles {
     color: themed-color(secondary-accent);
   }

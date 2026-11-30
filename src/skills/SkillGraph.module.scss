@@ -455,6 +455,18 @@
   }
 }
 
+.metricNote {
+  max-width: 750px;
+  margin: 17px auto 0;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.7;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+  }
+}
+
 .legend {
   display: flex;
   justify-content: center;

@@ -115,8 +115,8 @@ export const SkillGraph: React.FC = () => {
         </span>
         <p>
           <strong>{graphNodes.length} technologies</strong> ·{' '}
-          {graphEdges.length} connections · select a node to see its role and
-          related work.
+          {graphEdges.length} documented relationships · select a node to see
+          its role and related work.
         </p>
         <div className={styles.viewControls}>
           <button
@@ -346,6 +346,11 @@ export const SkillGraph: React.FC = () => {
           </aside>
         </div>
       )}
+      <p className={styles.metricNote}>
+        Counts describe this curated evidence map—not proficiency scores, years
+        of experience, or performance metrics. Select a node for its context,
+        source projects, and explicitly named relationships.
+      </p>
       <div className={styles.legend}>
         {Array.from(new Set(graphNodes.map((node) => node.category))).map(
           (item) => (

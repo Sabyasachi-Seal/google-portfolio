@@ -51,10 +51,20 @@ interface GameSnapshot {
   remaining: number
 }
 
-const centerOfScreen = (): Point => ({
-  x: window.innerWidth / 2,
-  y: window.innerHeight / 2,
+const viewport = () => ({
+  // clientX/clientY and fixed CSS positioning share layout-viewport coordinates.
+  width: window.innerWidth,
+  height: window.innerHeight,
+  left: 0,
+  top: 0,
 })
+const centerOfScreen = (): Point => {
+  const bounds = viewport()
+  return {
+    x: bounds.left + bounds.width / 2,
+    y: bounds.top + bounds.height / 2,
+  }
+}
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 
 export const AsteroidDestroyer: React.FC = () => {
@@ -98,11 +108,61 @@ export const AsteroidDestroyer: React.FC = () => {
   const [runId, setRunId] = useState(0)
 
   useEffect(() => {
-    setReducedMotion(
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        document.body.classList.contains('calm-mode')
-    )
-  }, [asteroidActive])
+    if (!asteroidActive) return
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      if (showLog) setShowLog(false)
+      else closeAsteroid()
+    }
+    window.addEventListener('keydown', handleEscape, true)
+    return () => window.removeEventListener('keydown', handleEscape, true)
+  }, [asteroidActive, closeAsteroid, showLog])
+
+  useEffect(() => {
+    if (!showLog) return
+    logTriggerRef.current = document.activeElement as HTMLElement
+    const dialog = logRef.current
+    const getControls = () =>
+      Array.from(
+        dialog?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input, [tabindex="0"]'
+        ) ?? []
+      )
+    getControls()[0]?.focus()
+    const trapFocus = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return
+      const controls = getControls()
+      if (!controls.length) return
+      const first = controls[0]
+      const last = controls[controls.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', trapFocus)
+    return () => {
+      document.removeEventListener('keydown', trapFocus)
+      logTriggerRef.current?.focus()
+    }
+  }, [showLog])
+  const logRef = useRef<HTMLElement>(null)
+  const logTriggerRef = useRef<HTMLElement | null>(null)
+  const restartTimerRef = useRef<number | null>(null)
+  const animationFrameRef = useRef(0)
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const updatePreference = () => setReducedMotion(media.matches)
+    updatePreference()
+    media.addEventListener('change', updatePreference)
+    return () => media.removeEventListener('change', updatePreference)
+  }, [])
 
   const finishGame = (reason: 'time' | 'energy' | 'complete') => {
     if (finishedRef.current) return
@@ -124,6 +184,9 @@ export const AsteroidDestroyer: React.FC = () => {
     if (!asteroidActive) return
     setStarted(false)
     setFinished(false)
+    if (restartTimerRef.current) window.clearTimeout(restartTimerRef.current)
+    restartTimerRef.current = null
+    lastShotRef.current = 0
     setDiscovered([])
     setShowLog(false)
     setIsComplete(false)
@@ -148,10 +211,9 @@ export const AsteroidDestroyer: React.FC = () => {
       shots: 0,
       remaining: profileFacts.length,
     })
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     return () => {
-      document.body.style.overflow = previousOverflow
+      if (restartTimerRef.current) window.clearTimeout(restartTimerRef.current)
+      restartTimerRef.current = null
     }
   }, [asteroidActive, runId])
 
@@ -165,8 +227,13 @@ export const AsteroidDestroyer: React.FC = () => {
   startGameRef.current = startGame
 
   const restart = () => {
+    if (restartTimerRef.current !== null) return
+    cancelAnimationFrame(animationFrameRef.current)
     setRunId((id) => id + 1)
-    window.setTimeout(() => startGameRef.current(), 100)
+    restartTimerRef.current = window.setTimeout(() => {
+      restartTimerRef.current = null
+      startGameRef.current()
+    }, 100)
   }
 
   useEffect(() => {
@@ -185,6 +252,9 @@ export const AsteroidDestroyer: React.FC = () => {
     let lastSpawn = lastTime - 1000
     let lastUiUpdate = lastTime
     let lastTimeUpdate = lastTime
+    const deadline = lastTime + timeRef.current * 1000
+    let bounds = viewport()
+    let cursorInitialized = false
     let targetCount = 0
     const diagnostics = {
       getTargets: () =>
@@ -209,20 +279,103 @@ export const AsteroidDestroyer: React.FC = () => {
     }
     if (process.env.NODE_ENV === 'development') {
       ;(
-        window as unknown as { glyphicaDebug?: typeof diagnostics }
-      ).glyphicaDebug = diagnostics
+        window as unknown as { collectFactsDebug?: typeof diagnostics }
+      ).collectFactsDebug = diagnostics
     }
 
+    const targetGeometry = (side: Target['side'], index: number) => {
+      const width = Math.min(188, Math.max(125, bounds.width * 0.16))
+      const height = bounds.width < 600 ? 86 : 104
+      const center = centerOfScreen()
+      const coreHalfWidth = Math.min(260, bounds.width * 0.68) / 2
+      let origin: Point
+      let destination: Point
+      if (side === 'left') {
+        origin = {
+          x: bounds.left - width,
+          y:
+            bounds.top +
+            155 +
+            (index % 3) * Math.max(70, (bounds.height - 310) / 3),
+        }
+        destination = {
+          x: center.x - coreHalfWidth - width / 2 + 4,
+          y: origin.y,
+        }
+      } else if (side === 'right') {
+        origin = {
+          x: bounds.left + bounds.width + width,
+          y:
+            bounds.top +
+            155 +
+            (index % 3) * Math.max(70, (bounds.height - 310) / 3),
+        }
+        destination = {
+          x: center.x + coreHalfWidth + width / 2 - 4,
+          y: origin.y,
+        }
+      } else if (side === 'top') {
+        origin = {
+          x: center.x + ((index % 3) - 1) * bounds.width * 0.22,
+          y: bounds.top - height,
+        }
+        destination = { x: origin.x, y: center.y - 49 - height / 2 + 4 }
+      } else {
+        origin = {
+          x: center.x + ((index % 3) - 1) * bounds.width * 0.22,
+          y: bounds.top + bounds.height + height,
+        }
+        destination = { x: origin.x, y: center.y + 49 + height / 2 - 4 }
+      }
+      return { width, height, origin, destination }
+    }
     const resize = () => {
-      canvas.width = Math.round(window.innerWidth * ratio)
-      canvas.height = Math.round(window.innerHeight * ratio)
-      canvas.style.width = `${window.innerWidth}px`
-      canvas.style.height = `${window.innerHeight}px`
+      const previous = bounds
+      bounds = viewport()
+      canvas.width = Math.round(bounds.width * ratio)
+      canvas.height = Math.round(bounds.height * ratio)
+      canvas.style.width = `${bounds.width}px`
+      canvas.style.height = `${bounds.height}px`
+      canvas.style.left = `${bounds.left}px`
+      canvas.style.top = `${bounds.top}px`
       context.setTransform(ratio, 0, 0, ratio, 0, 0)
-      if (!cursorRef.current.x) cursorRef.current = centerOfScreen()
+      targetsRef.current.forEach((target, index) => {
+        const geometry = targetGeometry(target.side, index)
+        const oldTravel = target.side === 'left' || target.side === 'right'
+        const oldProgress = target.progress
+        target.width = geometry.width
+        target.height = geometry.height
+        target.origin = geometry.origin
+        target.destination = geometry.destination
+        if (oldTravel && previous.width !== bounds.width) {
+          target.origin.y = bounds.top + (target.origin.y - previous.top)
+          target.destination.y = target.origin.y
+        }
+        target.progress = oldProgress
+        const progress = Math.min(target.progress, 1)
+        target.x =
+          target.origin.x + (target.destination.x - target.origin.x) * progress
+        target.y =
+          target.origin.y + (target.destination.y - target.origin.y) * progress
+      })
+      if (!cursorInitialized) {
+        cursorRef.current = centerOfScreen()
+        cursorInitialized = true
+      } else {
+        cursorRef.current.x = Math.min(
+          bounds.left + bounds.width - 15,
+          Math.max(bounds.left + 15, cursorRef.current.x)
+        )
+        cursorRef.current.y = Math.min(
+          bounds.top + bounds.height - 15,
+          Math.max(bounds.top + 15, cursorRef.current.y)
+        )
+      }
     }
     resize()
     window.addEventListener('resize', resize)
+    window.visualViewport?.addEventListener('resize', resize)
+    window.visualViewport?.addEventListener('scroll', resize)
 
     const updateSnapshot = () => {
       setSnapshot({
@@ -249,51 +402,10 @@ export const AsteroidDestroyer: React.FC = () => {
       const side = (['left', 'right', 'top', 'bottom'] as const)[
         targetCount % 4
       ]
-      const width = Math.min(188, Math.max(125, window.innerWidth * 0.16))
-      const height = window.innerWidth < 600 ? 86 : 104
-      const center = centerOfScreen()
-      const coreWidth = Math.min(260, window.innerWidth * 0.68)
-      const coreHalfWidth = coreWidth / 2
-      const coreHalfHeight = 49
-      let origin: Point
-      let destination: Point
-      if (side === 'left') {
-        origin = {
-          x: -width,
-          y: 155 + Math.random() * Math.max(140, window.innerHeight - 310),
-        }
-        destination = {
-          x: center.x - coreHalfWidth - width / 2 + 4,
-          y: origin.y,
-        }
-      } else if (side === 'right') {
-        origin = {
-          x: window.innerWidth + width,
-          y: 155 + Math.random() * Math.max(140, window.innerHeight - 310),
-        }
-        destination = {
-          x: center.x + coreHalfWidth + width / 2 - 4,
-          y: origin.y,
-        }
-      } else if (side === 'top') {
-        origin = {
-          x: center.x + (Math.random() - 0.5) * window.innerWidth * 0.6,
-          y: -height,
-        }
-        destination = {
-          x: origin.x,
-          y: center.y - coreHalfHeight - height / 2 + 4,
-        }
-      } else {
-        origin = {
-          x: center.x + (Math.random() - 0.5) * window.innerWidth * 0.6,
-          y: window.innerHeight + height,
-        }
-        destination = {
-          x: origin.x,
-          y: center.y + coreHalfHeight + height / 2 - 4,
-        }
-      }
+      const { width, height, origin, destination } = targetGeometry(
+        side,
+        targetCount
+      )
       targetsRef.current.push({
         id: id++,
         fact,
@@ -343,12 +455,17 @@ export const AsteroidDestroyer: React.FC = () => {
           target,
           distance: distance(point, { x: target.x, y: target.y }),
         }))
-        .filter(({ target, distance: targetDistance }) => {
-          const dx = Math.abs(point.x - target.x)
-          const dy = Math.abs(point.y - target.y)
+        .filter(({ target }) => {
+          const scale = Math.min(1, target.progress * 8)
+          const angle = -target.rotation * Math.sin(target.progress * 7)
+          if (scale < 0.1) return false
+          const dx = (point.x - target.x) / scale
+          const dy = (point.y - target.y) / scale
+          const localX = dx * Math.cos(angle) - dy * Math.sin(angle)
+          const localY = dx * Math.sin(angle) + dy * Math.cos(angle)
           return (
-            (dx <= target.width / 2 + 20 && dy <= target.height / 2 + 20) ||
-            targetDistance < 55
+            Math.abs(localX) <= target.width / 2 + 10 &&
+            Math.abs(localY) <= target.height / 2 + 10
           )
         })
         .sort((a, b) => a.distance - b.distance)
@@ -425,8 +542,14 @@ export const AsteroidDestroyer: React.FC = () => {
       fire(cursorRef.current)
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeAsteroid()
-      if (event.code === 'Space') {
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest(
+          'button, a, input, textarea, select, [role=dialog]'
+        )
+      )
+        return
+      if (event.code === 'Space' && !event.repeat) {
         event.preventDefault()
         fire(cursorRef.current)
       }
@@ -438,7 +561,7 @@ export const AsteroidDestroyer: React.FC = () => {
       if (event.key === 'ArrowRight') {
         event.preventDefault()
         cursorRef.current.x = Math.min(
-          window.innerWidth - 15,
+          bounds.left + bounds.width - 15,
           cursorRef.current.x + movement
         )
       }
@@ -449,7 +572,7 @@ export const AsteroidDestroyer: React.FC = () => {
       if (event.key === 'ArrowDown') {
         event.preventDefault()
         cursorRef.current.y = Math.min(
-          window.innerHeight - 15,
+          bounds.top + bounds.height - 15,
           cursorRef.current.y + movement
         )
       }
@@ -534,7 +657,7 @@ export const AsteroidDestroyer: React.FC = () => {
     const drawCore = () => {
       const center = centerOfScreen()
       const pulse = reducedMotion ? 0 : Math.sin(performance.now() / 500) * 3
-      const coreWidth = Math.min(260, window.innerWidth * 0.68)
+      const coreWidth = Math.min(260, bounds.width * 0.68)
       const coreHeight = 98
       context.save()
       context.translate(center.x, center.y)
@@ -596,8 +719,8 @@ export const AsteroidDestroyer: React.FC = () => {
       if (!active) return
       const delta = Math.min(time - lastTime, 40)
       lastTime = time
-      context.clearRect(0, 0, window.innerWidth, window.innerHeight)
-      timeRef.current -= delta / 1000
+      context.clearRect(0, 0, bounds.width, bounds.height)
+      timeRef.current = Math.max(0, (deadline - time) / 1000)
       if (timeRef.current <= 0) {
         finishGameRef.current('time')
         active = false
@@ -703,16 +826,20 @@ export const AsteroidDestroyer: React.FC = () => {
       context.stroke()
       animationId = requestAnimationFrame(animate)
     }
-    animationId = requestAnimationFrame(animate)
+    animationFrameRef.current = requestAnimationFrame(animate)
     return () => {
       active = false
       cancelAnimationFrame(animationId)
+      cancelAnimationFrame(animationFrameRef.current)
       window.removeEventListener('resize', resize)
+      window.visualViewport?.removeEventListener('resize', resize)
+      window.visualViewport?.removeEventListener('scroll', resize)
       window.removeEventListener('keydown', handleKeyDown)
       canvas.removeEventListener('pointermove', handlePointerMove)
       canvas.removeEventListener('pointerdown', handlePointerDown)
       if (process.env.NODE_ENV === 'development') {
-        delete (window as unknown as { glyphicaDebug?: unknown }).glyphicaDebug
+        delete (window as unknown as { collectFactsDebug?: unknown })
+          .collectFactsDebug
       }
     }
   }, [asteroidActive, started, finished, showLog, closeAsteroid, reducedMotion])
@@ -728,13 +855,13 @@ export const AsteroidDestroyer: React.FC = () => {
       <canvas
         ref={canvasRef}
         className={styles.canvas}
-        aria-label="Glyphica game arena. Move your cursor over incoming facts and click or press Space to recover them."
+        aria-label="Collect the Facts game arena. Move your cursor over incoming facts and click or press Space to recover them."
       />
       <header className={styles.header}>
         <div className={styles.brand}>
           <span className={styles.asteroidIcon}>✦</span>
           <div>
-            <strong>GLYPHICA</strong>
+            <strong>COLLECT THE FACTS</strong>
             <span>PROFILE DEFENSE</span>
           </div>
         </div>
@@ -795,11 +922,14 @@ export const AsteroidDestroyer: React.FC = () => {
         {message}
       </div>
       {!started && !finished && (
-        <section className={styles.startCard} aria-labelledby="glyphica-title">
+        <section
+          className={styles.startCard}
+          aria-labelledby="collect-facts-title"
+        >
           <span className={styles.startKicker}>
             AN INTERACTIVE PROFILE EXPERIMENT
           </span>
-          <h1 id="glyphica-title">
+          <h1 id="collect-facts-title">
             Defend the signal.
             <br />
             <em>Discover the person.</em>
@@ -911,6 +1041,7 @@ export const AsteroidDestroyer: React.FC = () => {
           }
         >
           <section
+            ref={logRef}
             className={styles.discoveryLog}
             role="dialog"
             aria-modal="true"

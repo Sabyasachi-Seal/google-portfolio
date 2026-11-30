@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
 import { useExperience } from './ExperienceContext'
+import { primaryNavigationRoutes } from 'constants/navigation'
 import { PlaygroundIcon } from 'src/playground/Icons'
 import styles from './CommandPalette.module.scss'
 
@@ -11,66 +12,20 @@ interface Command {
   group: string
   icon: string
   href?: string
-  action?: 'asteroid' | 'reading' | 'home' | 'theme' | 'surprise'
+  action?: 'asteroid' | 'surprise'
 }
 
+const navigationCommands: Command[] = primaryNavigationRoutes.map((item) => ({
+  id: item.id,
+  title: item.title,
+  description: item.description,
+  group: 'Explore',
+  icon: item.iconName,
+  href: item.route,
+}))
+
 const commands: Command[] = [
-  {
-    id: 'about',
-    title: 'Who is Sabyasachi?',
-    description: 'Role, interests, communities and public profiles',
-    group: 'Explore',
-    icon: 'badge',
-    href: '/playground/badge',
-  },
-  {
-    id: 'projects',
-    title: 'Explore selected work',
-    description: 'AI, cloud, automation and web projects',
-    group: 'Explore',
-    icon: 'grid',
-    href: '/playground/projects',
-  },
-  {
-    id: 'career',
-    title: 'Trace my journey',
-    description: 'Experience, education and developer communities',
-    group: 'Explore',
-    icon: 'terminal',
-    href: '/playground/career',
-  },
-  {
-    id: 'agent',
-    title: 'Open Agent Lab',
-    description: 'Trace prompts through agents, tools and cloud services',
-    group: 'Explore',
-    icon: 'sparkles',
-    href: '/playground/agent-lab',
-  },
-  {
-    id: 'skills',
-    title: 'Explore my technology stack',
-    description: 'Languages, frameworks, tools and experience charts',
-    group: 'Explore',
-    icon: 'grid',
-    href: '/skills',
-  },
-  {
-    id: 'writing',
-    title: 'Read technical writing',
-    description: 'Articles about AI, AWS, DevOps and cloud',
-    group: 'Explore',
-    icon: 'book',
-    href: '/blogs',
-  },
-  {
-    id: 'community',
-    title: 'Beyond localhost',
-    description: 'Community, travel, music and life beyond code',
-    group: 'Explore',
-    icon: 'image',
-    href: '/playground/community',
-  },
+  ...navigationCommands,
   {
     id: 'contact',
     title: 'Start a conversation',
@@ -81,47 +36,16 @@ const commands: Command[] = [
   },
   {
     id: 'asteroid',
-    title: 'Destroy this page',
-    description:
-      'Asteroid Mode · temporary visual chaos, completely reversible',
-    group: 'Experiments',
-    icon: 'sparkles',
-    action: 'asteroid',
-  },
-  {
-    id: 'reading',
-    title: 'Toggle calm mode',
-    description: 'Reduce decorative movement across the portfolio',
-    group: 'Actions',
-    icon: 'book',
-    action: 'reading',
-  },
-  {
-    id: 'surprise',
-    title: 'Find the hidden surprises',
-    description: 'Konami code, playful queries and a familiar dinosaur',
+    title: 'Play Collect the Facts',
+    description: 'Recover 16 real profile facts in a 60-second game',
     group: 'Experiments',
     icon: 'game',
-    href: '/playground/surprises',
-  },
-  {
-    id: 'home',
-    title: 'Return to Sabyasachi Search',
-    description: 'Back to the interactive homepage',
-    group: 'Actions',
-    icon: 'back',
-    href: '/',
+    action: 'asteroid',
   },
 ]
 
 export const CommandPalette: React.FC = () => {
-  const {
-    paletteOpen,
-    closePalette,
-    startAsteroid,
-    toggleReadingMode,
-    readingMode,
-  } = useExperience()
+  const { paletteOpen, closePalette, startAsteroid } = useExperience()
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -148,19 +72,9 @@ export const CommandPalette: React.FC = () => {
 
   useEffect(() => setActiveIndex(0), [query])
 
-  useEffect(() => {
-    if (!paletteOpen) return
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previousOverflow
-    }
-  }, [paletteOpen])
-
   const execute = (command: Command) => {
     closePalette()
     if (command.action === 'asteroid') startAsteroid()
-    else if (command.action === 'reading') toggleReadingMode()
     else if (command.href) {
       if (command.href.startsWith('mailto:'))
         window.location.href = command.href
@@ -245,11 +159,7 @@ export const CommandPalette: React.FC = () => {
                   <PlaygroundIcon name={command.icon} size={21} />
                 </span>
                 <span className={styles.resultText}>
-                  <strong>
-                    {command.id === 'reading' && readingMode
-                      ? 'Turn off calm mode'
-                      : command.title}
-                  </strong>
+                  <strong>{command.title}</strong>
                   <span>{command.description}</span>
                 </span>
                 <span className={styles.resultGroup}>{command.group}</span>

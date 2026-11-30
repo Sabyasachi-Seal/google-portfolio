@@ -19,17 +19,25 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: 600px;
-  padding: 66px 24px 26px;
+  min-height: 570px;
+  padding: 100px 24px 26px;
   border: 1px solid transparent;
-  border-radius: 28px;
+  border-radius: 24px;
   overflow: hidden;
   perspective: 1400px;
+  touch-action: pan-y;
 
   @include themed-styles {
     background: themed-color(background-contrast);
     border-color: themed-color(footer-border);
   }
+}
+
+.embedded {
+  width: min(370px, 100%);
+  min-height: 520px;
+  margin: 0;
+  padding: 88px 16px 18px;
 }
 
 .stageGlow {
@@ -39,44 +47,63 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(26, 115, 232, 0.16),
+    rgba(26, 115, 232, 0.18),
     transparent 67%
   );
   pointer-events: none;
 }
 
-.lanyard {
+.lanyardSvg {
   position: absolute;
-  display: flex;
-  justify-content: space-between;
-  top: -220px;
-  width: 190px;
-  height: 300px;
-  transform: rotate(-4deg);
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
-
-  span {
-    display: block;
-    width: 12px;
-    height: 300px;
-    border-radius: 5px;
-    background: repeating-linear-gradient(
-      135deg,
-      #1a73e8 0 9px,
-      #1558b0 9px 18px
-    );
-    box-shadow: 1px 0 2px rgba(0, 0, 0, 0.1);
-  }
 }
 
-.badgeWrap {
+.lanyardString {
+  fill: none;
+  stroke: #1a73e8;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 2 7;
+  filter: drop-shadow(1px 1px 1px #06296066);
+}
+
+.lanyardClip {
+  fill: #d4e4ff;
+  stroke: #1558b0;
+  stroke-width: 3;
+}
+
+.badgeMotion {
   position: relative;
   z-index: 1;
   width: min(310px, 100%);
   height: 450px;
+  transform: translate3d(var(--badge-x, 0), var(--badge-y, 0), 0)
+    rotate(var(--badge-rotate, 0deg)) rotateX(var(--badge-tilt-x, 0deg))
+    rotateY(var(--badge-tilt-y, 0deg));
+  transform-origin: 50% -90px;
   transform-style: preserve-3d;
-  transition: transform 650ms cubic-bezier(0.2, 0.75, 0.25, 1);
-  animation: badgeFloat 6s ease-in-out infinite;
+  transition: transform 140ms ease-out;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dragging .badgeMotion {
+  cursor: grabbing;
+  transition: none;
+}
+
+.badgeWrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 580ms cubic-bezier(0.2, 0.75, 0.25, 1);
 
   &.flipped {
     transform: rotateY(180deg);
@@ -459,7 +486,11 @@
   }
 
   .stage {
-    min-height: 575px;
+    min-height: 545px;
+  }
+
+  .embedded {
+    min-height: 520px;
   }
 
   .details {
@@ -481,11 +512,11 @@
 
   .stage {
     min-height: 545px;
-    padding: 48px 12px 22px;
+    padding: 70px 12px 22px;
     border-radius: 20px;
   }
 
-  .badgeWrap {
+  .badgeMotion {
     width: min(280px, 100%);
     height: 440px;
   }
@@ -529,10 +560,11 @@
 @media (max-width: 320px) {
   .stage {
     min-height: 525px;
-    padding: 42px 10px 82px;
+    padding: 62px 10px 82px;
   }
 
-  .badgeWrap {
+  .badgeMotion {
+    width: min(280px, 100%);
     height: 408px;
   }
 

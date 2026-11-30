@@ -1,0 +1,54 @@
+.tilt {
+  --pointer-x: 0deg;
+  --pointer-y: 0deg;
+  --glow-x: 50%;
+  --glow-y: 50%;
+  position: relative;
+  min-width: 0;
+  perspective: 900px;
+
+  > a {
+    position: relative;
+    transform: rotateX(var(--pointer-y)) rotateY(var(--pointer-x));
+    transform-style: preserve-3d;
+    will-change: transform;
+
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle at var(--glow-x) var(--glow-y),
+        #ffffff14,
+        transparent 50%
+      );
+      opacity: 0;
+      transition: opacity 180ms ease;
+      pointer-events: none;
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+      opacity: 1;
+    }
+
+    > .cardTop,
+    > .cardFooter,
+    > h3,
+    > p,
+    > .label,
+    > h2 {
+      position: relative;
+      z-index: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt > a {
+    transform: none !important;
+    will-change: auto;
+  }
+}

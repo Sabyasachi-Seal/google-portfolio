@@ -1,5 +1,6 @@
 import { AuthenticateButton, ThemeButton } from 'src/components'
 import { useExperience } from 'src/experience/ExperienceContext'
+import { siteRoutes } from 'constants/navigation'
 import Link from 'next/link'
 import styles from './LandingHeader.module.scss'
 
@@ -45,12 +46,13 @@ export const LandingHeader: React.FC = () => {
         >
           {menu}
         </button>
-        <a href="/" className={styles.tab}>
-          ALL
-        </a>
-        <a href="/images" className={styles.tab}>
-          IMAGES
-        </a>
+        <nav className={styles.siteLinks} aria-label="Primary navigation">
+          {siteRoutes.map((item) => (
+            <Link href={item.route} key={item.id}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
       </div>
       <div className={styles.links}>
         <ThemeButton />
@@ -61,13 +63,9 @@ export const LandingHeader: React.FC = () => {
         >
           Gmail
         </a>
-        <a
-          href="/images"
-          className={styles.app}
-          aria-label="Open portfolio images"
-        >
-          Images
-        </a>
+        <Link href="/playground/community" className={styles.app}>
+          Community
+        </Link>
         <span className={styles.desktopDots}>{dots}</span>
         <Link href="/playground" className={styles.playgroundLink}>
           Playground

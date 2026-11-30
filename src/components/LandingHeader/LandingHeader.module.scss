@@ -44,6 +44,25 @@
   }
 }
 
+.siteLinks {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+
+  a {
+    font-size: 12px;
+    white-space: nowrap;
+
+    @include themed-styles {
+      color: themed-color(text-body);
+    }
+  }
+
+  @include mobile() {
+    display: none;
+  }
+}
+
 .app {
   font-size: 13px;
 

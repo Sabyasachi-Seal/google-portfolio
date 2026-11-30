@@ -8,6 +8,8 @@ import {
 } from 'src/components'
 import { useExperience } from 'src/experience/ExperienceContext'
 import { InteractiveHome } from 'src/experience/InteractiveHome'
+import { IdentityBadge } from 'src/playground/IdentityBadge'
+import { RecruiterSnapshot } from 'src/experience/RecruiterSnapshot'
 import classNames from 'classnames'
 
 import styles from './Landing.module.scss'
@@ -70,7 +72,7 @@ export const Landing: React.FC<LandingProps> = ({
 
   const submitSearch = useCallback(() => {
     onUserInteraction()
-    onSearchClick(query)
+    onSearchClick(hasUserEdited ? query : 'Sabyasachi Seal')
   }, [onSearchClick, onUserInteraction, query])
 
   const submitPrompt = useCallback(
@@ -154,6 +156,28 @@ export const Landing: React.FC<LandingProps> = ({
             I&apos;m Feeling Lucky
           </LandingButton>
         </div>
+        <section
+          className={styles.profileSection}
+          aria-labelledby="profile-preview-title"
+        >
+          <div className={styles.profileCopy}>
+            <span className={styles.profileKicker}>
+              THE PERSON BEHIND THE SYSTEMS
+            </span>
+            <h2 id="profile-preview-title">
+              Verified human. Occasionally caffeinated.
+            </h2>
+            <p>
+              A little engineering context, a little personality. Move your
+              pointer through the lanyard, drag the card, or flip it for the
+              other side.
+            </p>
+            <span className={styles.profileInstruction}>
+              Pointer, touch, and keyboard friendly.
+            </span>
+          </div>
+          <IdentityBadge embedded />
+        </section>
         <InteractiveHome
           query={hasUserEdited ? query : ''}
           onSuggestionClick={submitPrompt}

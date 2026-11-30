@@ -28,6 +28,9 @@ async function handler(req: any, res: any) {
     repositories: Repository[]
   }
 
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 8000)
+
   try {
     const username = 'Sabyasachi-Seal'
 
@@ -37,8 +40,11 @@ async function handler(req: any, res: any) {
       {
         headers: {
           Accept: 'application/vnd.github.v3+json',
-          Authorization: `token ${process.env.GITHUB_TOKEN}`,
+          ...(process.env.GITHUB_TOKEN
+            ? { Authorization: `token ${process.env.GITHUB_TOKEN}` }
+            : {}),
         },
+        signal: controller.signal,
       }
     )
 
@@ -122,8 +128,20 @@ async function handler(req: any, res: any) {
       repositories: uniqueTopRepos ?? [],
     }
   } catch (error) {
-    console.error('Error fetching GitHub data:', error)
-    return res.status(500).json({ error: 'Failed to fetch GitHub data' })
+    console.warn('GitHub feed unavailable; returning empty repository results.')
+    res.setHeader(
+      'Cache-Control',
+      'public, s-maxage=300, stale-while-revalidate=600'
+    )
+    return res.status(200).json({
+      githubInfo: {
+        username: 'Sabyasachi-Seal',
+        name: 'Sabyasachi Seal',
+        repositories: [],
+      },
+    })
+  } finally {
+    clearTimeout(timeout)
   }
 
   res.setHeader(

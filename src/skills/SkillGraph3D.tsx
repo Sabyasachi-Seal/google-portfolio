@@ -28,6 +28,7 @@ interface GraphScene {
   reset: () => void
   zoom: (direction: 1 | -1) => void
   render: () => void
+  suspend: () => void
 }
 
 const makeLabel = (text: string, color: string, subtitle: string) => {
@@ -93,11 +94,12 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
 }) => {
   const mountRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<GraphScene | null>(null)
+  const scheduleRenderRef = useRef<() => void>(() => undefined)
   const motionAllowedRef = useRef(true)
-  const { readingMode } = useExperience()
-  const [systemReducedMotion, setSystemReducedMotion] = useState(false)
+  const { asteroidActive } = useExperience()
+  const [reducedMotion, setSystemReducedMotion] = useState(false)
   const [error, setError] = useState(false)
-  const motionAllowed = !readingMode && !systemReducedMotion
+  const motionAllowed = !reducedMotion
   const visibleNodes = useMemo(
     () =>
       nodes.filter((node) => category === 'All' || node.category === category),
@@ -118,7 +120,11 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
     motionAllowedRef.current = motionAllowed
     const scene = sceneRef.current
     if (scene) scene.controls.enableDamping = motionAllowed
-  }, [motionAllowed])
+    const active =
+      !document.hidden && !document.querySelector('[data-asteroid-ui]')
+    if (active) scheduleRenderRef.current()
+    else sceneRef.current?.suspend()
+  }, [motionAllowed, asteroidActive])
 
   useEffect(() => {
     const mount = mountRef.current
@@ -131,7 +137,6 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       setError(true)
       return
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setClearColor('#0b1423')
     mount.appendChild(renderer.domElement)
     renderer.domElement.setAttribute(
@@ -157,6 +162,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       camera.position.set(0, 6, distance)
       controls.target.set(0, 0, 0)
       controls.update()
+      scheduleRenderRef.current()
     }
     reset()
 
@@ -356,6 +362,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
         controls.target.clone().add(offset.normalize().multiplyScalar(distance))
       )
       controls.update()
+      scheduleRenderRef.current()
     }
     const onKeyDown = (event: KeyboardEvent) => {
       const rotations: Record<string, [number, number]> = {
@@ -369,6 +376,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
         event.preventDefault()
         graph.rotation.x += rotation[0]
         graph.rotation.y += rotation[1]
+        scheduleRenderRef.current()
       } else if (['+', '=', '-', '0', 'Home'].includes(event.key)) {
         event.preventDefault()
         if (event.key === '0' || event.key === 'Home') reset()
@@ -382,10 +390,14 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
     const resize = () => {
       const width = mount.clientWidth
       const height = mount.clientHeight
+      renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, width < 600 ? 1.5 : 2)
+      )
       renderer.setSize(width, height)
       camera.aspect = width / height
       camera.fov = width < 600 ? 50 : 43
       camera.updateProjectionMatrix()
+      scheduleRenderRef.current()
     }
     resize()
     const observer = new ResizeObserver(resize)
@@ -399,20 +411,92 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       reset,
       zoom,
       render: () => renderer.render(scene, camera),
+      suspend: () => {
+        cancelAnimationFrame(animationId)
+        animationId = 0
+      },
     }
 
     let animationId = 0
+    let disposed = false
+    let contextLost = false
+    let inViewport = true
+    const render = () => renderer.render(scene, camera)
+    const canAnimate = () =>
+      !disposed &&
+      !contextLost &&
+      inViewport &&
+      !document.hidden &&
+      !document.querySelector('[data-asteroid-ui]')
     const animate = () => {
-      controls.update()
-      if (motionAllowedRef.current) stars.rotation.y += 0.0001
-      renderer.render(scene, camera)
-      animationId = requestAnimationFrame(animate)
+      animationId = 0
+      if (!canAnimate()) return
+      const changed = controls.update()
+      if (motionAllowedRef.current) {
+        stars.rotation.y += 0.0001
+        render()
+        animationId = requestAnimationFrame(animate)
+      } else if (changed) {
+        render()
+        animationId = requestAnimationFrame(animate)
+      } else render()
     }
-    animate()
+    const schedule = () => {
+      if (canAnimate() && !animationId)
+        animationId = requestAnimationFrame(animate)
+    }
+    const onContextLost = (event: Event) => {
+      event.preventDefault()
+      contextLost = true
+      cancelAnimationFrame(animationId)
+      animationId = 0
+      setError(true)
+    }
+    const onContextRestored = () => {
+      contextLost = false
+      setError(false)
+      resize()
+      schedule()
+    }
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(animationId)
+        animationId = 0
+      } else schedule()
+    }
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      inViewport = entry.isIntersecting
+      if (inViewport) schedule()
+      else {
+        cancelAnimationFrame(animationId)
+        animationId = 0
+      }
+    })
+    intersectionObserver.observe(mount)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost)
+    renderer.domElement.addEventListener(
+      'webglcontextrestored',
+      onContextRestored
+    )
+    controls.addEventListener('change', render)
+    scheduleRenderRef.current = schedule
+    schedule()
 
     return () => {
+      disposed = true
       cancelAnimationFrame(animationId)
+      scheduleRenderRef.current = () => undefined
+      sceneRef.current?.suspend()
       observer.disconnect()
+      intersectionObserver.disconnect()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost)
+      renderer.domElement.removeEventListener(
+        'webglcontextrestored',
+        onContextRestored
+      )
+      controls.removeEventListener('change', render)
       controls.dispose()
       sceneRef.current = null
       renderer.domElement.removeEventListener('pointerdown', onPointerDown)
@@ -428,7 +512,8 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
           object instanceof THREE.Points ||
           object instanceof THREE.Sprite
         ) {
-          object.geometry?.dispose()
+          // Three.js shares Sprite.geometry across every label and renderer.
+          if (!(object instanceof THREE.Sprite)) object.geometry.dispose()
           const material = object.material as THREE.Material | THREE.Material[]
           if (Array.isArray(material))
             material.forEach((item) => item.dispose())
@@ -436,6 +521,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
         }
       })
       renderer.dispose()
+      renderer.forceContextLoss()
       renderer.domElement.remove()
     }
   }, [category, edges, onSelect, visibleNodes])
@@ -464,6 +550,8 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       })
     })
     scene.render()
+    if (motionAllowed) scheduleRenderRef.current()
+    else sceneRef.current?.suspend()
   }, [focus, selected, motionAllowed])
 
   if (!selected) return null

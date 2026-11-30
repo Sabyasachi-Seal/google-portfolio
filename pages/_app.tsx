@@ -42,15 +42,17 @@ const luckyQueries = [
 
 function PortfolioApp({ Component, pageProps }: AppProps) {
   const router = useRouter()
-  const { startAsteroid } = useExperience()
-  const [landing, setLanding] = useState(router.pathname === '/')
-  const [isLandingTyping, setIsLandingTyping] = useState(
-    router.pathname === '/'
+  const { startAsteroid, asteroidActive } = useExperience()
+  const queryValue = router.query.q
+  const urlQuery = Array.isArray(queryValue) ? queryValue[0] : queryValue
+  const landing = router.pathname === '/' && !urlQuery
+  const [isLandingTyping, setIsLandingTyping] = useState(landing)
+  const [searchQuery, setSearchQuery] = useState(
+    pageProps.initialQuery ?? urlQuery ?? 'Sabyasachi Seal'
   )
-  const [searchQuery, setSearchQuery] = useState('Sabyasachi Seal')
-  const [aiSummary, setAiSummary] = useState('')
+  const [aiSummary, setAiSummary] = useState(pageProps.initialSummary || '')
   const [searchInsights, setSearchInsights] = useState<SearchInsights | null>(
-    null
+    pageProps.initialInsights ?? null
   )
   const [isSummaryLoading, setIsSummaryLoading] = useState(false)
   const [recentSearches, setRecentSearches] = useLocalStorage<string[]>(
@@ -59,19 +61,30 @@ function PortfolioApp({ Component, pageProps }: AppProps) {
   )
   const searchText = useSearchText(1000, landing && isLandingTyping)
   const searchRef = useRef<HTMLInputElement>(null)
-  const seo = pageSeo[router.pathname] || pageSeo['/']
-  const canonicalUrl =
-    router.pathname === '/' ? `${siteUrl}/` : `${siteUrl}${router.pathname}`
+  const isClientSearchRef = useRef(false)
+  const isErrorPage =
+    router.pathname === '/404' || router.pathname === '/_error'
+  const seo = isErrorPage
+    ? {
+        title: `Page not found | ${siteName}`,
+        description: 'The requested portfolio page could not be found.',
+      }
+    : urlQuery
+    ? {
+        title: `${urlQuery} | ${siteName}`,
+        description: `Explore Sabyasachi Seal's portfolio results for “${urlQuery}”: projects, engineering experience, skills, and public evidence.`,
+      }
+    : pageSeo[router.pathname] || pageSeo['/']
+  const canonicalUrl = isErrorPage
+    ? null
+    : router.pathname === '/'
+    ? urlQuery
+      ? `${siteUrl}/?q=${encodeURIComponent(urlQuery)}`
+      : `${siteUrl}/`
+    : `${siteUrl}${router.pathname}`
   const ogImageAlt = `${siteName}, GenAI and ML Engineer`
   const [searchNotice, setSearchNotice] = useState('')
   const [searchEffect, setSearchEffect] = useState(false)
-
-  useEffect(() => {
-    const query = new URLSearchParams(window.location.search).get('q')
-    if (query) void onSearchClick(query)
-    // Search links intentionally run once when the landing page loads.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   useEffect(() => {
     if (!searchNotice) return
@@ -85,49 +98,59 @@ function PortfolioApp({ Component, pageProps }: AppProps) {
       searchRef.current?.focus()
     }
 
-    focus()
-  }, [])
+    if (!asteroidActive) focus()
+  }, [asteroidActive])
 
   useEffect(() => {
-    const isLandingRoute = router.pathname === '/'
-    setLanding(isLandingRoute)
-    setIsLandingTyping(isLandingRoute)
-  }, [router.pathname])
+    setIsLandingTyping(landing)
+  }, [landing])
 
-  const fetchAiSummary = useCallback(async (prompt: string) => {
-    const mode =
-      prompt.toLowerCase().includes(' vs ') ||
-      prompt.toLowerCase().includes('compare')
-        ? 'compare'
-        : 'overview'
+  const fetchAiSummary = useCallback(
+    async (prompt: string, signal?: AbortSignal) => {
+      const mode =
+        prompt.toLowerCase().includes(' vs ') ||
+        prompt.toLowerCase().includes('compare')
+          ? 'compare'
+          : 'overview'
 
-    const response = await fetch('/api/callGeminiApi', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        mode,
-        query: prompt,
-        question: prompt,
-      }),
-    })
+      const response = await fetch('/api/callGeminiApi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal,
+        body: JSON.stringify({
+          mode,
+          query: prompt,
+          question: prompt,
+        }),
+      })
 
-    if (!response.ok) {
-      throw new Error('Failed to fetch AI summary')
-    }
+      if (!response.ok) {
+        throw new Error('Failed to fetch AI summary')
+      }
 
-    const data = (await response.json()) as SearchApiResponse
-    return {
-      response: data.response || '',
-      insights: data.insights ?? null,
-      model: data.model,
-    }
-  }, [])
+      const data = (await response.json()) as SearchApiResponse
+      return {
+        response: data.response || '',
+        insights: data.insights ?? null,
+        model: data.model,
+      }
+    },
+    []
+  )
 
-  const onSearchClick = useCallback(
+  const runQuery = useCallback(
     async (query: string) => {
       const trimmedQuery = query.trim() || 'Sabyasachi Seal'
       const normalizedQuery = trimmedQuery.toLowerCase()
       const playgroundRoute = matchPlaygroundQuery(trimmedQuery)
+      if (router.pathname !== '/' || urlQuery !== trimmedQuery) {
+        isClientSearchRef.current = true
+        void router.push(
+          { pathname: '/', query: { q: trimmedQuery } },
+          undefined,
+          { shallow: true }
+        )
+      }
 
       if (isAsteroidQuery(trimmedQuery)) {
         startAsteroid()
@@ -162,37 +185,94 @@ function PortfolioApp({ Component, pageProps }: AppProps) {
           ...previous.filter((item) => item !== trimmedQuery),
         ].slice(0, 6)
       )
+      // The URL effect owns summary loading and request cancellation.
+    },
+    [router, setRecentSearches, startAsteroid, urlQuery]
+  )
+
+  const searchRequestRef = useRef(0)
+  const lastUrlQueryRef = useRef<string>()
+  const summaryAbortRef = useRef<AbortController | null>(null)
+  const initialSsrQueryRef = useRef(pageProps.initialQuery ?? urlQuery)
+
+  useEffect(() => {
+    if (!router.isReady || !urlQuery) return
+    if (lastUrlQueryRef.current === urlQuery) return
+    lastUrlQueryRef.current = urlQuery
+    if (initialSsrQueryRef.current === urlQuery && !isClientSearchRef.current) {
+      setAiSummary(pageProps.initialSummary || '')
+      setSearchInsights(pageProps.initialInsights ?? null)
+      setIsSummaryLoading(false)
+      if (isAsteroidQuery(urlQuery)) startAsteroid()
+      else void runQuery(urlQuery)
+      return
+    }
+    isClientSearchRef.current = false
+    const requestId = ++searchRequestRef.current
+    summaryAbortRef.current?.abort()
+    const controller = new AbortController()
+    summaryAbortRef.current = controller
+    setSearchQuery(urlQuery)
+    setRecentSearches((previous) =>
+      [urlQuery, ...previous.filter((item) => item !== urlQuery)].slice(0, 6)
+    )
+    setAiSummary('')
+    setSearchInsights(null)
+    setIsSummaryLoading(true)
+    if (isAsteroidQuery(urlQuery)) {
       setAiSummary('')
       setSearchInsights(null)
-      setIsSummaryLoading(true)
-      // Show the results page immediately while the AI overview loads in the background.
-      setLanding(false)
-
-      try {
-        const result = await fetchAiSummary(trimmedQuery)
-        // Some model responses may contain structured insights without a separate
-        // response string, so always give the overview something to render.
+      setIsSummaryLoading(false)
+      startAsteroid()
+      return
+    }
+    if (matchPlaygroundQuery(urlQuery)) {
+      void runQuery(urlQuery)
+      return
+    }
+    void runQuery(urlQuery)
+    void fetchAiSummary(urlQuery, controller.signal)
+      .then((result) => {
+        if (searchRequestRef.current !== requestId) return
         setAiSummary(result.response || result.insights?.summary || '')
         setSearchInsights(result.insights)
-      } catch (error) {
+      })
+      .catch((error: unknown) => {
+        if (searchRequestRef.current !== requestId || controller.signal.aborted)
+          return
         console.error('Error fetching AI summary:', error)
         setAiSummary(
           'AI summary is temporarily unavailable, but the main portfolio results are still shown below.'
         )
         setSearchInsights(null)
-      } finally {
-        setIsSummaryLoading(false)
-      }
-    },
-    [fetchAiSummary, router, setRecentSearches, startAsteroid]
-  )
+      })
+      .finally(() => {
+        if (searchRequestRef.current === requestId) setIsSummaryLoading(false)
+      })
+  }, [
+    router.isReady,
+    urlQuery,
+    fetchAiSummary,
+    setRecentSearches,
+    startAsteroid,
+    runQuery,
+  ])
+
+  useEffect(() => {
+    if (router.pathname !== '/') {
+      lastUrlQueryRef.current = undefined
+      searchRequestRef.current += 1
+      summaryAbortRef.current?.abort()
+      setIsSummaryLoading(false)
+    }
+  }, [router.pathname])
 
   const handleLandingSearch = useCallback(
     (query: string) => {
       setIsLandingTyping(false)
-      void onSearchClick(query)
+      void runQuery(query)
     },
-    [onSearchClick]
+    [runQuery]
   )
 
   const handleLandingInteraction = useCallback(() => {
@@ -208,7 +288,7 @@ function PortfolioApp({ Component, pageProps }: AppProps) {
   return (
     <>
       <SpeedInsights route={router.pathname} />
-      <Compose components={[ThemeContextProvider, ExperienceProvider]}>
+      <Compose components={[ThemeContextProvider]}>
         <Head>
           <title>{seo.title}</title>
           <meta
@@ -219,9 +299,15 @@ function PortfolioApp({ Component, pageProps }: AppProps) {
           <meta name="author" content={siteName} />
           <meta
             name="robots"
-            content="index, follow, max-image-preview:large"
+            content={
+              isErrorPage
+                ? 'noindex, follow'
+                : 'index, follow, max-image-preview:large'
+            }
           />
-          <link rel="canonical" href={canonicalUrl} key="canonical" />
+          {canonicalUrl && (
+            <link rel="canonical" href={canonicalUrl} key="canonical" />
+          )}
           <meta
             property="og:type"
             content={router.pathname === '/' ? 'profile' : 'website'}
@@ -229,7 +315,9 @@ function PortfolioApp({ Component, pageProps }: AppProps) {
           />
           <meta property="og:site_name" content={siteName} />
           <meta property="og:locale" content="en_IN" />
-          <meta property="og:url" content={canonicalUrl} key="og:url" />
+          {canonicalUrl && (
+            <meta property="og:url" content={canonicalUrl} key="og:url" />
+          )}
           <meta property="og:title" content={seo.title} key="og:title" />
           <meta
             property="og:description"

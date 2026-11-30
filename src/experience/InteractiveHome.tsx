@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { useExperience } from './ExperienceContext'
+import { PointerTilt } from './PointerTilt'
 import { PlaygroundIcon } from 'src/playground/Icons'
 import styles from './InteractiveHome.module.scss'
 
@@ -24,13 +25,13 @@ const discoveryItems = [
     footer: 'experience · education · community',
   },
   {
-    title: 'Agent Lab',
-    description: 'Follow an idea from prompt to production.',
+    title: 'Build Log',
+    description: 'Understand the decisions behind real engineering work.',
     href: '/playground/agent-lab',
     icon: 'sparkles',
     color: '#bd8cff',
     tag: 'LAB',
-    footer: 'interactive architecture traces',
+    footer: 'problems · choices · evidence · outcomes',
   },
   {
     title: 'Beyond localhost',
@@ -59,7 +60,7 @@ export const InteractiveHome: React.FC<InteractiveHomeProps> = ({
     if (!normalized) return null
     if (normalized.includes('asteroid') || normalized.includes('destroy')) {
       return {
-        title: 'Asteroid Mode',
+        title: 'Collect the Facts',
         description:
           'Destroy the page. Restore the universe. No actual systems harmed.',
         icon: 'sparkles',
@@ -68,7 +69,7 @@ export const InteractiveHome: React.FC<InteractiveHomeProps> = ({
     }
     if (normalized.includes('agent') || normalized.includes('ai')) {
       return {
-        title: 'Trace an AI agent',
+        title: 'Read the build log',
         description: 'Explore how a prompt becomes a cloud-powered workflow.',
         icon: 'sparkles',
         query: 'trace an ai agent',
@@ -142,27 +143,29 @@ export const InteractiveHome: React.FC<InteractiveHomeProps> = ({
         </div>
         <div className={styles.discoveryGrid}>
           {discoveryItems.map((item) => (
-            <Link
-              href={item.href}
-              className={styles.discoveryCard}
-              key={item.title}
-              style={
-                { '--discovery-accent': item.color } as React.CSSProperties
-              }
-            >
-              <div className={styles.cardTop}>
-                <span className={styles.discoveryIcon}>
-                  <PlaygroundIcon name={item.icon} size={20} />
-                </span>
-                <span className={styles.tag}>{item.tag}</span>
-              </div>
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-              <div className={styles.cardFooter}>
-                <span>{item.footer}</span>
-                <PlaygroundIcon name="arrow" size={16} />
-              </div>
-            </Link>
+            <PointerTilt key={item.title}>
+              <Link
+                href={item.href}
+                className={styles.discoveryCard}
+                key={item.title}
+                style={
+                  { '--discovery-accent': item.color } as React.CSSProperties
+                }
+              >
+                <div className={styles.cardTop}>
+                  <span className={styles.discoveryIcon}>
+                    <PlaygroundIcon name={item.icon} size={20} />
+                  </span>
+                  <span className={styles.tag}>{item.tag}</span>
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+                <div className={styles.cardFooter}>
+                  <span>{item.footer}</span>
+                  <PlaygroundIcon name="arrow" size={16} />
+                </div>
+              </Link>
+            </PointerTilt>
           ))}
         </div>
         <div className={styles.interactiveFooter}>
@@ -189,8 +192,8 @@ export const InteractiveHome: React.FC<InteractiveHomeProps> = ({
               ☄
             </span>
             <span>
-              <b>Feeling destructive?</b>
-              <small>Try Asteroid Mode. It’s reversible.</small>
+              <b>Collect the Facts</b>
+              <small>Play a 60-second run. Discover 16 real facts.</small>
             </span>
             <PlaygroundIcon name="arrow" size={16} />
           </button>
@@ -202,8 +205,8 @@ export const InteractiveHome: React.FC<InteractiveHomeProps> = ({
               Every project, role, and experiment has an interactive story
               behind it. Use the cards above, try a search, or press{' '}
               <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> to explore by command. If motion
-              is not your thing, enable <strong>Calm mode</strong> in the
-              bottom-right dock.
+              is not your thing, your device’s reduced-motion preference is
+              respected automatically.
             </p>
           </div>
         )}

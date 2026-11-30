@@ -28,6 +28,9 @@ const about = (
 )
 
 interface HomeProps {
+  initialQuery?: string
+  initialSummary?: string
+  initialInsights?: SearchInsights | null
   aiSummary?: string
   searchQuery?: string
   searchInsights?: SearchInsights | null
@@ -47,6 +50,9 @@ type ProjectResultType = {
 export const Home: NextPage<HomeProps> = ({
   aiSummary,
   searchQuery,
+  initialQuery,
+  initialSummary,
+  initialInsights,
   searchInsights,
   isSummaryLoading = false,
   recentSearches = [],
@@ -54,11 +60,16 @@ export const Home: NextPage<HomeProps> = ({
   const displayQuery = searchQuery?.trim() || 'Sabyasachi Seal'
   const [projectResults, setProjectResults] = useState<ProjectResultType[]>([])
   const [projectsLoading, setProjectsLoading] = useState(true)
-  const summaryContent = aiSummary || searchInsights?.summary || ''
-  const [typedSummary, setTypedSummary] = useState('')
+  const summaryContent =
+    aiSummary ||
+    initialSummary ||
+    searchInsights?.summary ||
+    initialInsights?.summary ||
+    ''
+  const [typedSummary, setTypedSummary] = useState(summaryContent)
   const [isTypingSummary, setIsTypingSummary] = useState(false)
   const [animatedConfidence, setAnimatedConfidence] = useState(0)
-  const rawConfidence = searchInsights?.confidence
+  const rawConfidence = (searchInsights ?? initialInsights)?.confidence
   const confidenceTarget =
     typeof rawConfidence === 'number' && Number.isFinite(rawConfidence)
       ? Math.round(Math.max(0, Math.min(1, rawConfidence)) * 100)
@@ -150,12 +161,13 @@ export const Home: NextPage<HomeProps> = ({
   )
   const matchedPhrases = useMemo(
     () =>
-      searchInsights?.highlightPhrases?.length
-        ? searchInsights.highlightPhrases
+      (searchInsights ?? initialInsights)?.highlightPhrases?.length
+        ? (searchInsights ?? initialInsights)!.highlightPhrases!
         : extractMatchPhrases(displayQuery),
-    [displayQuery, searchInsights?.highlightPhrases]
+    [displayQuery, (searchInsights ?? initialInsights)?.highlightPhrases]
   )
-  const hasCompare = Boolean(searchInsights?.compare)
+  const activeInsights = searchInsights ?? initialInsights
+  const hasCompare = Boolean(activeInsights?.compare)
 
   return (
     <div className={styles.container}>
@@ -219,7 +231,7 @@ export const Home: NextPage<HomeProps> = ({
                     key={project.name}
                     {...project}
                     highlights={
-                      searchInsights?.featuredProjectNames?.includes(
+                      activeInsights?.featuredProjectNames?.includes(
                         project.name
                       )
                         ? matchedPhrases
@@ -238,9 +250,9 @@ export const Home: NextPage<HomeProps> = ({
               <div className={styles.sectionTitle}>Compare mode</div>
               <div className={styles.compareColumns}>
                 <div>
-                  <h4>{searchInsights?.compare?.left ?? 'Left side'}</h4>
+                  <h4>{activeInsights?.compare?.left ?? 'Left side'}</h4>
                   <ul>
-                    {(searchInsights?.compare?.leftStrengths ?? []).map(
+                    {(activeInsights?.compare?.leftStrengths ?? []).map(
                       (item) => (
                         <li key={item}>{item}</li>
                       )
@@ -248,9 +260,9 @@ export const Home: NextPage<HomeProps> = ({
                   </ul>
                 </div>
                 <div>
-                  <h4>{searchInsights?.compare?.right ?? 'Right side'}</h4>
+                  <h4>{activeInsights?.compare?.right ?? 'Right side'}</h4>
                   <ul>
-                    {(searchInsights?.compare?.rightStrengths ?? []).map(
+                    {(activeInsights?.compare?.rightStrengths ?? []).map(
                       (item) => (
                         <li key={item}>{item}</li>
                       )
@@ -258,7 +270,7 @@ export const Home: NextPage<HomeProps> = ({
                   </ul>
                 </div>
               </div>
-              <p>{searchInsights?.compare?.verdict ?? ''}</p>
+              <p>{activeInsights?.compare?.verdict ?? ''}</p>
             </section>
           ) : null}
 
@@ -276,7 +288,7 @@ export const Home: NextPage<HomeProps> = ({
         <div className={styles.info}>
           <SearchAssistantPanel
             query={displayQuery}
-            insights={searchInsights ?? null}
+            insights={activeInsights ?? null}
             recentSearches={recentSearches}
           />
           <About />

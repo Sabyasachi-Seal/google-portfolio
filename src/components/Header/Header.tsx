@@ -1,17 +1,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/router'
-import {
-  book,
-  bookActive,
-  finance,
-  financeActive,
-  image,
-  imageActive,
-  search,
-  searchActive,
-  video,
-  videoActive,
-} from './icons'
+import Link from 'next/link'
+import { isRouteActive, siteRoutes } from 'constants/navigation'
 import {
   AuthenticateButton,
   Logo,
@@ -24,45 +14,6 @@ import {
 
 import styles from './Header.module.scss'
 import classNames from 'classnames'
-
-const routes = [
-  {
-    label: 'All',
-    route: '/',
-    icon: search,
-    activeIcon: searchActive,
-  },
-  {
-    label: 'Journey',
-    route: '/playground/career',
-    icon: video,
-    activeIcon: videoActive,
-  },
-  {
-    label: 'Projects',
-    route: '/playground/projects',
-    icon: image,
-    activeIcon: imageActive,
-  },
-  {
-    label: 'Lab',
-    route: '/playground/agent-lab',
-    icon: book,
-    activeIcon: bookActive,
-  },
-  {
-    label: 'Skills',
-    route: '/skills',
-    icon: finance,
-    activeIcon: financeActive,
-  },
-  {
-    label: 'Playground',
-    route: '/playground',
-    icon: search,
-    activeIcon: searchActive,
-  },
-]
 
 interface HeaderProps {
   searchText?: string
@@ -78,13 +29,13 @@ export const Header: React.FC<HeaderProps> = ({
     <>
       <div className={styles.container}>
         <div className={styles.search}>
-          <a
+          <Link
             href="/"
             className={styles.logo}
             aria-label="Return to portfolio landing page"
           >
             <Logo height={30} width={92} />
-          </a>
+          </Link>
           <SearchBar searchText={searchText} />
           <div className={styles.control}>
             <ThemeButton />
@@ -104,28 +55,20 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Mobile Only */}
         <div className={styles.mobile}>
           {menu}
-          <a
+          <Link
             href="/"
             className={styles.mobileLogo}
             aria-label="Return to portfolio landing page"
           >
             <Logo height={30} width={92} />
-          </a>
+          </Link>
           <ThemeButton />
         </div>
-        <div className={styles.navigation}>
-          {routes.map(({ label, route, icon, activeIcon }) => {
-            const isActive =
-              route === '/playground'
-                ? pathname === '/playground' ||
-                  [
-                    '/playground/community',
-                    '/playground/surprises',
-                    '/playground/badge',
-                  ].includes(pathname)
-                : pathname === route
+        <nav className={styles.navigation} aria-label="Primary navigation">
+          {siteRoutes.map(({ label, route, icon, activeIcon }) => {
+            const isActive = isRouteActive(pathname, route)
             return (
-              <a
+              <Link
                 key={route}
                 href={route}
                 className={styles.link}
@@ -138,11 +81,11 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <span>{isActive ? activeIcon : icon}</span> {label}
                 </span>
-              </a>
+              </Link>
             )
           })}
           <div className={styles.overlay} />
-        </div>
+        </nav>
       </div>
       <SiteInfoDialog
         isOpen={isSiteInfoOpen}

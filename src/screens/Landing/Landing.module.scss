@@ -199,6 +199,64 @@
   }
 }
 
+.profileSection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 370px);
+  align-items: center;
+  gap: clamp(28px, 6vw, 80px);
+  width: min(1000px, 100%);
+  margin-top: 12px;
+  padding: 26px 0;
+  border-top: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+
+  @include themed-styles {
+    border-color: themed-color(footer-border);
+  }
+}
+
+.profileCopy {
+  max-width: 460px;
+
+  h2 {
+    margin: 10px 0 15px;
+    font-family: 'Product Sans', sans-serif;
+    font-size: clamp(27px, 3vw, 37px);
+    font-weight: 400;
+    line-height: 1.15;
+
+    @include themed-styles {
+      color: themed-color(text-high-contrast);
+    }
+  }
+
+  p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+}
+
+.profileKicker {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+
+  @include themed-styles {
+    color: themed-color(secondary-accent);
+  }
+}
+
+.profileInstruction {
+  display: inline-flex;
+  margin-top: 18px;
+  font-size: 11px;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+  }
+}
+
 @keyframes logoFloat {
   0%,
   100% {
@@ -237,6 +295,24 @@
 @include mobile {
   .landing {
     padding: 30px 14px 38px;
+  }
+
+  .profileSection {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    width: min(520px, 100%);
+  }
+
+  .profileCopy {
+    text-align: center;
+
+    p {
+      font-size: 14px;
+    }
+  }
+
+  .profileSection > section {
+    justify-self: center;
   }
 
   .identity {

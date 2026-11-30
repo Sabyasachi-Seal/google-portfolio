@@ -152,19 +152,6 @@ a {
   }
 }
 
-.calm-mode *,
-.calm-mode *::before,
-.calm-mode *::after {
-  scroll-behavior: auto !important;
-  animation-duration: 0.001ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.001ms !important;
-}
-
-.calm-mode [data-ambient-background='true'] {
-  opacity: 0.35;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .search-barrel-roll,
   .search-notice {

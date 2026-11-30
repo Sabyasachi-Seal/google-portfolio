@@ -1,5 +1,5 @@
 export type PlaygroundFeature = {
-  id: 'badge' | 'projects' | 'career' | 'community' | 'agent-lab' | 'surprises'
+  id: 'projects' | 'career' | 'community' | 'agent-lab' | 'surprises'
   title: string
   label: string
   url: string
@@ -10,17 +10,6 @@ export type PlaygroundFeature = {
 }
 
 export const playgroundFeatures: PlaygroundFeature[] = [
-  {
-    id: 'badge',
-    title: 'Flip my ID',
-    label: 'Identity.exe',
-    url: '/playground/badge',
-    description:
-      'A verified-human card with a front, a back, and a few things that do not fit on a résumé.',
-    hint: 'Click the card. There is another side.',
-    accent: '#1a73e8',
-    icon: 'badge',
-  },
   {
     id: 'projects',
     title: 'Explore selected work',
@@ -34,12 +23,12 @@ export const playgroundFeatures: PlaygroundFeature[] = [
   },
   {
     id: 'career',
-    title: 'Query my career',
-    label: 'career.sh',
+    title: 'My engineering story',
+    label: 'Journey, in commits',
     url: '/playground/career',
     description:
-      'An interactive terminal for experience, education and communities. No command-line expertise required.',
-    hint: 'Try SELECT * FROM career',
+      'Explore education, experience, and the systems behind each career milestone.',
+    hint: 'Open a milestone. Inspect the change.',
     accent: '#f9ab00',
     icon: 'terminal',
   },
@@ -50,18 +39,18 @@ export const playgroundFeatures: PlaygroundFeature[] = [
     url: '/playground/community',
     description:
       'A visual shelf for community, travel, music and the moments between deployments.',
-    hint: 'Placeholder gallery, ready for your photographs.',
+    hint: 'Real project screenshots, Microsoft stories, and travel photographs.',
     accent: '#d93025',
     icon: 'image',
   },
   {
     id: 'agent-lab',
-    title: 'Trace an AI agent',
-    label: 'Agentic AI, visualized',
+    title: 'Read the build log',
+    label: 'Engineering case studies',
     url: '/playground/agent-lab',
     description:
-      'Follow a prompt through planning, agents, tools and cloud services in an interactive architecture lab.',
-    hint: 'Choose a scenario, then run the trace.',
+      'See the problem, architecture choices, evidence, and outcome behind real engineering work.',
+    hint: 'Inspect a build, not a generic pipeline.',
     accent: '#9334e6',
     icon: 'sparkles',
   },
@@ -100,7 +89,13 @@ export const playgroundSearchRoutes = [
   },
   {
     route: '/playground/agent-lab',
-    patterns: ['agent playground', 'agent pipeline', 'trace an ai agent'],
+    patterns: [
+      'agent playground',
+      'agent pipeline',
+      'trace an ai agent',
+      'build log',
+      'engineering case studies',
+    ],
   },
   {
     route: '/playground/surprises',

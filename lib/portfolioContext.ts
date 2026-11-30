@@ -1,16 +1,21 @@
 import { userInfo } from 'constants/userInfo'
-import { skills } from 'src/content/skills'
+import { graphNodes, skillEdges } from 'src/skills/skillData'
 
 export const PORTFOLIO_SCOPE_REFUSAL =
   'I can only answer questions about Sabyasachi Seal, his portfolio, experience, skills, projects, writing, and contact information.'
 
 const portfolioFacts = {
   profile: userInfo,
-  skills: skills.map(({ name, category, type }) => ({
-    name,
-    category,
-    type,
-  })),
+  skills: graphNodes.map(
+    ({ name, category, description, context, projects }) => ({
+      name,
+      category,
+      description,
+      context,
+      projects,
+    })
+  ),
+  relationships: skillEdges,
   supportedTopics: [
     'Sabyasachi Seal personal information and biography',
     'professional experience and education',
