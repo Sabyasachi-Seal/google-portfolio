@@ -35,26 +35,90 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+}
+
+.graphHeader,
+.graphLegend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: monospace;
+  font-size: 10px;
+}
+
+.graphHeader {
+  padding-bottom: 8px;
+  border-bottom: 1px solid;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+    border-color: themed-color(footer-border);
+  }
+}
+
+.graphLegend {
+  justify-content: flex-start;
+  gap: 14px;
+  margin-bottom: 1px;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    &::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+  }
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+  }
+}
+
+.legendMain {
+  @include themed-styles {
+    color: #1a73e8;
+  }
+}
+
+.legendBackend {
+  @include themed-styles {
+    color: #188038;
+  }
+}
+
+.legendCommunity {
+  @include themed-styles {
+    color: #b06000;
+  }
 }
 
 .timelineEntry {
   display: grid;
-  grid-template-columns: 23px minmax(0, 1fr);
+  grid-template-columns: 45px minmax(0, 1fr);
   gap: 14px;
 }
 
 .branchRail {
   position: relative;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .commitDot {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  top: 22px;
+  left: 8px;
+  z-index: 2;
   width: 12px;
   height: 12px;
-  margin-top: 22px;
   border: 3px solid #1a73e8;
   border-radius: 50%;
 
@@ -65,10 +129,67 @@
 
 .branchLine {
   position: absolute;
-  top: 35px;
-  bottom: -36px;
+  top: 0;
+  bottom: -14px;
+  left: 13px;
   width: 2px;
-  background: #1a73e855;
+  background: #1a73e8;
+}
+
+.lane-main {
+  .branchLine {
+    box-shadow: 21px 0 #34a853;
+  }
+}
+
+.lane-backend {
+  .commitDot {
+    left: 29px;
+    border-color: #34a853;
+  }
+
+  .branchLine {
+    box-shadow: 21px 0 #34a853;
+  }
+}
+
+.lane-community {
+  .commitDot {
+    left: 29px;
+    border-color: #f9ab00;
+  }
+
+  .branchLine {
+    box-shadow: 21px 0 #f9ab00;
+  }
+}
+
+.mergeFromMain,
+.mergeToMain {
+  position: absolute;
+  z-index: 1;
+  left: 13px;
+  width: 23px;
+  height: 28px;
+  border: 2px solid #34a853;
+  border-top: 0;
+  border-left: 0;
+  border-radius: 0 0 14px;
+}
+
+.mergeFromMain {
+  top: -14px;
+  transform: rotate(180deg);
+}
+
+.mergeToMain {
+  top: 0;
+}
+
+.lane-community {
+  .mergeToMain {
+    border-color: #f9ab00;
+  }
 }
 
 .commitCard {
@@ -114,9 +235,38 @@
 }
 
 .commitMeta {
-  color: #1a73e8;
   font-family: monospace;
   font-size: 10px;
+
+  @include themed-styles {
+    color: themed-color(secondary-accent);
+  }
+}
+
+.commitRefs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-family: monospace;
+  font-size: 10px;
+}
+
+.commitHash,
+.changeCount {
+  padding: 3px 6px;
+  border: 1px solid;
+  border-radius: 4px;
+
+  @include themed-styles {
+    color: themed-color(text-low-contrast);
+    border-color: themed-color(footer-border);
+  }
+}
+
+.changeCount {
+  @include themed-styles {
+    color: #188038;
+  }
 }
 
 .commitSummary {

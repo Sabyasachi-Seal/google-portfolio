@@ -72,7 +72,7 @@ $themes: (
   }
 
   @each $theme, $map in $themes {
-    .theme-#{$theme} & {
+    :global(.theme-#{$theme}) & {
       $theme-map: () !global;
       @each $key, $submap in $map {
         $value: map-get($map, '#{$key}');

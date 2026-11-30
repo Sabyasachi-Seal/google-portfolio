@@ -8,6 +8,7 @@ interface Milestone {
   date: string
   title: string
   branch: string
+  lane: 'main' | 'backend' | 'community'
   summary: string
   role: string
   changes: Array<{ type: 'add' | 'context'; text: string }>
@@ -21,6 +22,7 @@ const milestones: Milestone[] = [
     date: 'NOV 2024 — PRESENT',
     title: 'Engineer systems that predict, reason, and recover.',
     branch: 'main',
+    lane: 'main',
     summary: 'GenAI & ML Engineer · Tata Consultancy Services · Kolkata',
     role: 'From predictive pipelines to agentic remediation and repeatable cloud infrastructure.',
     changes: [
@@ -56,6 +58,7 @@ const milestones: Milestone[] = [
     date: 'NOV 2022 — OCT 2024',
     title: 'Turn AI experiments into useful workflows.',
     branch: 'feature/backend-ai',
+    lane: 'backend',
     summary: 'Software Developer Intern · Webknot Technologies · Remote',
     role: 'Backend data workflows, AI-assisted products, and deployment automation.',
     changes: [
@@ -83,6 +86,7 @@ const milestones: Milestone[] = [
     date: '2022 — 2024',
     title: 'Learn in public. Build for the community.',
     branch: 'feature/community',
+    lane: 'community',
     summary: 'Microsoft Learn Student Ambassadors · Developer communities',
     role: 'Community projects, mentoring, and technical learning beyond the job description.',
     changes: [
@@ -111,6 +115,7 @@ const milestones: Milestone[] = [
     date: '2020 — 2024',
     title: 'Start with computer science. Stay curious.',
     branch: 'main',
+    lane: 'main',
     summary: 'B.Tech, Computer Science · Techno Main Salt Lake · Kolkata',
     role: 'The foundation for the systems, cloud, and community work that followed.',
     changes: [
@@ -153,16 +158,41 @@ export const CareerTerminal: React.FC = () => {
       </div>
       <div className={styles.storyWorkspace}>
         <section className={styles.graph} aria-label="Engineering timeline">
+          <div className={styles.graphHeader} aria-hidden="true">
+            <span>GRAPH / career.log</span>
+            <span>4 milestones</span>
+          </div>
+          <div className={styles.graphLegend} aria-hidden="true">
+            <span className={styles.legendMain}>main</span>
+            <span className={styles.legendBackend}>backend-ai</span>
+            <span className={styles.legendCommunity}>community</span>
+          </div>
           {milestones.map((milestone, index) => (
             <div className={styles.timelineEntry} key={milestone.id}>
-              <div className={styles.branchRail} aria-hidden="true">
-                <span className={styles.commitDot} />
+              <div
+                className={`${styles.branchRail} ${
+                  styles[`lane-${milestone.lane}`]
+                }`}
+                aria-hidden="true"
+              >
                 {index < milestones.length - 1 && (
                   <span className={styles.branchLine} />
                 )}
+                {milestone.lane === 'backend' && (
+                  <>
+                    <span className={styles.mergeFromMain} />
+                    <span className={styles.mergeToMain} />
+                  </>
+                )}
+                {milestone.lane === 'community' && (
+                  <span className={styles.mergeToMain} />
+                )}
+                <span className={styles.commitDot} />
               </div>
               <button
                 type="button"
+                onMouseEnter={() => setSelectedId(milestone.id)}
+                onFocus={() => setSelectedId(milestone.id)}
                 className={`${styles.commitCard} ${
                   selectedId === milestone.id ? styles.activeCommit : ''
                 }`}
@@ -172,6 +202,14 @@ export const CareerTerminal: React.FC = () => {
               >
                 <span className={styles.commitMeta}>
                   {milestone.date} · {milestone.branch}
+                </span>
+                <span className={styles.commitRefs}>
+                  <span className={styles.commitHash}>
+                    #{milestone.id.slice(0, 7)}
+                  </span>
+                  <span className={styles.changeCount}>
+                    +{milestone.changes.filter((change) => change.type === 'add').length} changes
+                  </span>
                 </span>
                 <strong>{milestone.title}</strong>
                 <span className={styles.commitSummary}>

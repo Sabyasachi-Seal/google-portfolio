@@ -110,8 +110,8 @@
 .searchHint {
   display: flex;
   justify-content: space-between;
-  width: min(660px, 84vw);
-  padding: 0 16px;
+  width: min(700px, 90vw);
+  padding: 0 14px;
   font-size: 11px;
 
   @include themed-styles {
@@ -189,9 +189,14 @@
   font-size: 11px;
 
   span::before {
-    content: '✓';
-    margin-right: 5px;
-    color: #34a853;
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 4px;
+    margin-right: 6px;
+    border-left: 1.5px solid #34a853;
+    border-bottom: 1.5px solid #34a853;
+    transform: translateY(-1px) rotate(-45deg);
   }
 
   @include themed-styles {
@@ -304,6 +309,7 @@
   }
 
   .profileCopy {
+    margin-inline: auto;
     text-align: center;
 
     p {
@@ -326,10 +332,6 @@
   .tagline {
     max-width: 330px;
     font-size: 14px;
-  }
-
-  .searchHint {
-    width: 88vw;
   }
 
   .quickPrompts {
