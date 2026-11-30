@@ -264,8 +264,10 @@
 }
 
 .changeCount {
-  @include themed-styles {
-    color: #188038;
+  color: #188038;
+
+  :global(.theme-dark) & {
+    color: #81c995;
   }
 }
 
