@@ -35,10 +35,6 @@ export const pageSeo: Record<string, { title: string; description: string }> = {
     title: `The Search Playground | ${siteName}`,
     description: `Explore ${siteName}'s interactive portfolio playground: projects, agentic AI architecture, career, identity, community and hidden surprises.`,
   },
-  '/playground/badge': {
-    title: `Flip My ID | ${siteName}`,
-    description: `Meet ${siteName}, GenAI and ML engineer, cloud builder and community enthusiast. Flip an interactive badge to discover both sides.`,
-  },
   '/playground/projects': {
     title: `Explore Selected Work | ${siteName}`,
     description: `Explore selected AI, cloud, automation and web projects by ${siteName}, with technical context and links to source code and demos.`,
@@ -69,6 +65,7 @@ export const profileStructuredData = {
       '@id': `${siteUrl}/#website`,
       url: `${siteUrl}/`,
       name: siteName,
+      alternateName: ['sabyasachiseal.com', 'Sabyasachi Seal Portfolio'],
       description: defaultDescription,
       publisher: { '@id': `${siteUrl}/#person` },
       inLanguage: 'en',
@@ -90,10 +87,12 @@ export const profileStructuredData = {
       name: siteName,
       givenName: 'Sabyasachi',
       familyName: 'Seal',
-      alternateName: 'sabyasachiseal',
+      alternateName: ['Sabyasachi', 'Sabyasachi Seal', 'sabyasachiseal'],
       url: `${siteUrl}/`,
       image: `${siteUrl}/images/profile.jpg`,
       description: defaultDescription,
+      disambiguatingDescription:
+        'GenAI and ML engineer at Tata Consultancy Services in Kolkata, India, building AI, cloud and automation systems.',
       jobTitle: 'GenAI and ML Engineer',
       worksFor: {
         '@type': 'Organization',
@@ -104,6 +103,12 @@ export const profileStructuredData = {
         '@type': 'City',
         name: 'Kolkata',
       },
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Kolkata',
+        addressRegion: 'West Bengal',
+        addressCountry: 'IN',
+      },
       alumniOf: {
         '@type': 'CollegeOrUniversity',
         name: 'Techno Main Salt Lake',
@@ -111,9 +116,14 @@ export const profileStructuredData = {
       knowsAbout: [
         'Generative AI',
         'Machine Learning',
+        'Agentic AI',
         'Cloud Computing',
+        'AWS',
         'DevOps',
+        'Kubernetes',
+        'Retrieval-Augmented Generation',
       ],
+      mainEntityOfPage: { '@id': `${siteUrl}/#profile` },
       sameAs: [
         'https://github.com/Sabyasachi-Seal',
         'https://www.linkedin.com/in/sabyasachi-seal-4461711bb/',
@@ -122,6 +132,7 @@ export const profileStructuredData = {
         'https://www.youtube.com/channel/UC5VBAKQWkYdrALsQ_W8woCg',
         'https://leetcode.com/u/sabyasachiseal/',
         'https://builder.aws.com/community/@seal',
+        'https://resume.sabyasachiseal.com/',
       ],
     },
   ],
