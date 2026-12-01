@@ -107,7 +107,10 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
   const spinningRef = useRef(true)
   const hoveredRef = useRef<SkillNode | null>(null)
   const onSelectRef = useRef(onSelect)
-  onSelectRef.current = onSelect
+  onSelectRef.current = (node: SkillNode) => {
+    setSpinning(false)
+    onSelect(node)
+  }
   const { asteroidActive } = useExperience()
   const [reducedMotion, setSystemReducedMotion] = useState(false)
   const [error, setError] = useState(false)
@@ -173,7 +176,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
     mount.appendChild(renderer.domElement)
     renderer.domElement.setAttribute(
       'aria-label',
-      'Three-dimensional technology graph. Drag or use arrow keys to rotate. Scroll, pinch, or use plus and minus to zoom. Select a technology from the list below for a text alternative.'
+      'Three-dimensional technology graph. Drag or use arrow keys to rotate on desktop. On touch screens, swipe to scroll, tap to select, or use two fingers to rotate and pinch to zoom. Select a technology from the list below for a text alternative.'
     )
     renderer.domElement.setAttribute('role', 'img')
     renderer.domElement.tabIndex = 0
@@ -182,6 +185,8 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
     scene.fog = new THREE.FogExp2('#0b1423', 0.035)
     const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 120)
     const controls = new OrbitControls(camera, renderer.domElement)
+    // Native one-finger page scrolling takes priority over scene gestures.
+    renderer.domElement.style.touchAction = 'pan-y'
     controls.enableDamping = !window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches
@@ -193,8 +198,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
     controls.maxPolarAngle = Math.PI * 0.87
     controls.target.set(0, 0, 0)
     const reset = () => {
-      const distance =
-        mount.clientWidth < 480 ? 31 : mount.clientWidth < 800 ? 31 : 28
+      const distance = mount.clientWidth < 480 ? 24 : 28
       camera.position.set(0, 8.5, distance)
       controls.target.set(0, 0, 0)
       controls.update()
@@ -417,13 +421,29 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
     scene.add(terrain)
 
     let pointerDown = { x: 0, y: 0 }
+    const touchPoints = new Map<number, { x: number; y: number }>()
+    let touchGesture = false
+    let touchSelected = false
+    let touchLastAngle = 0
+    let touchLastDistance = 0
+    const touchMetrics = () => {
+      const [first, second] = Array.from(touchPoints.values())
+      if (!first || !second) return null
+      return {
+        x: (first.x + second.x) / 2,
+        y: (first.y + second.y) / 2,
+        angle: Math.atan2(second.y - first.y, second.x - first.x),
+        distance: Math.hypot(second.x - first.x, second.y - first.y),
+      }
+    }
     let hoveredId: string | null = null
     const pick = (event: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect()
       graph.updateMatrixWorld(true)
       camera.updateMatrixWorld(true)
-      let closest: SkillNode | undefined
-      let nearest = 42 * 42
+      const candidates: Array<{ node: SkillNode; distance: number }> = []
+      const touch = event.pointerType === 'touch'
+      const threshold = touch ? 26 : 21
       graphNodes.forEach((node) => {
         const point = node.mesh
           .getWorldPosition(new THREE.Vector3())
@@ -431,17 +451,65 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
         const x = rect.left + ((point.x + 1) / 2) * rect.width
         const y = rect.top + ((1 - point.y) / 2) * rect.height
         const distance = (event.clientX - x) ** 2 + (event.clientY - y) ** 2
-        if (distance < nearest) {
-          nearest = distance
-          closest = node
-        }
+        if (distance < threshold * threshold)
+          candidates.push({ node, distance })
       })
-      return closest ?? null
+      // The nearest node wins; hit radii can overlap without moving any node.
+      return candidates.sort((a, b) => a.distance - b.distance)[0]?.node ?? null
     }
     const onPointerDown = (event: PointerEvent) => {
       pointerDown = { x: event.clientX, y: event.clientY }
+      if (event.pointerType !== 'touch') return
+      if (touchPoints.size === 0) touchSelected = false
+      touchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      // A single finger belongs to native scrolling/tapping, not OrbitControls.
+      controls.enabled = false
+      setSpinning(false)
+      if (touchPoints.size === 2) {
+        touchGesture = true
+        touchSelected = true
+        const metrics = touchMetrics()!
+        touchLastAngle = metrics.angle
+        touchLastDistance = metrics.distance
+      }
     }
     const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') {
+        if (!touchPoints.has(event.pointerId)) return
+        touchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY })
+        if (touchGesture) {
+          if (event.cancelable) event.preventDefault()
+          const metrics = touchMetrics()
+          if (!metrics) return
+          const angleDelta =
+            THREE.MathUtils.euclideanModulo(
+              metrics.angle - touchLastAngle + Math.PI,
+              Math.PI * 2
+            ) - Math.PI
+          graph.rotation.y += angleDelta
+          graph.rotation.x += (metrics.y - pointerDown.y) * 0.002
+          graph.rotation.x = THREE.MathUtils.clamp(graph.rotation.x, -0.8, 0.8)
+          if (touchLastDistance > 0 && metrics.distance > 0) {
+            const offset = camera.position.clone().sub(controls.target)
+            const distance = THREE.MathUtils.clamp(
+              offset.length() * (touchLastDistance / metrics.distance),
+              controls.minDistance,
+              controls.maxDistance
+            )
+            camera.position.copy(
+              controls.target
+                .clone()
+                .add(offset.normalize().multiplyScalar(distance))
+            )
+            controls.update()
+          }
+          touchLastAngle = metrics.angle
+          touchLastDistance = metrics.distance
+          pointerDown = { x: metrics.x, y: metrics.y }
+          scheduleRenderRef.current()
+        }
+        return
+      }
       if (event.pointerType !== 'mouse') return
       const node = pick(event)
       const id = node?.id ?? null
@@ -456,15 +524,52 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       setHovered(null)
     }
     const onPointerUp = (event: PointerEvent) => {
-      if (
+      const node = pick(event)
+      const tap =
         Math.hypot(
           event.clientX - pointerDown.x,
           event.clientY - pointerDown.y
-        ) > 6
-      )
+        ) <= 6
+      const tappedId = event.isTrusted
+        ? (event as PointerEvent & { pointerId?: number }).pointerId
+        : undefined
+      const touchDown = touchPoints.get(tappedId ?? -1)
+      const touchTap = touchDown
+        ? Math.hypot(
+            event.clientX - touchDown.x,
+            event.clientY - touchDown.y
+          ) <= 6
+        : false
+      if (event.pointerType === 'touch') {
+        touchPoints.delete(event.pointerId)
+        touchSelected = true
+        if (!touchGesture && touchTap && node) {
+          touchSelected = false
+          onSelectRef.current(node)
+        }
+        if (touchPoints.size === 0) {
+          touchGesture = false
+          touchLastAngle = 0
+          touchLastDistance = 0
+        }
         return
-      const node = pick(event)
-      if (node) onSelectRef.current(node)
+      }
+      if (tap && node) onSelectRef.current(node)
+    }
+    const onPointerCancel = (event: PointerEvent) => {
+      touchPoints.delete(event.pointerId)
+      touchSelected = true
+      if (touchPoints.size === 0) {
+        touchGesture = false
+        touchLastAngle = 0
+        touchLastDistance = 0
+      }
+    }
+    // Native scrolling cancels a single touch. Restore orbit after that gesture.
+    const releaseTouch = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch' || !touchSelected) return
+      controls.enabled = true
+      controls.update()
     }
     const zoom = (direction: 1 | -1) => {
       const offset = camera.position.clone().sub(controls.target)
@@ -499,8 +604,13 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       }
     }
     renderer.domElement.addEventListener('pointerdown', onPointerDown)
+    renderer.domElement.addEventListener('pointerup', releaseTouch, true)
     renderer.domElement.addEventListener('pointerup', onPointerUp)
-    renderer.domElement.addEventListener('pointermove', onPointerMove)
+    renderer.domElement.addEventListener('pointercancel', releaseTouch, true)
+    renderer.domElement.addEventListener('pointercancel', onPointerCancel)
+    renderer.domElement.addEventListener('pointermove', onPointerMove, {
+      passive: false,
+    })
     renderer.domElement.addEventListener('pointerleave', onPointerLeave)
     renderer.domElement.addEventListener('keydown', onKeyDown)
     const onControlStart = () => {
@@ -647,7 +757,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       placeHoverPreview()
       render()
     }
-    const setSpinning = (spinning: boolean) => {
+    const setSceneSpinning = (spinning: boolean) => {
       spinningRef.current = spinning
       controls.autoRotate = false
     }
@@ -662,7 +772,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       zoom,
       render,
       previewNode,
-      setSpinning,
+      setSpinning: setSceneSpinning,
       placeHoverPreview,
       suspend: () => {
         cancelAnimationFrame(animationId)
@@ -766,7 +876,14 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       controls.dispose()
       sceneRef.current = null
       renderer.domElement.removeEventListener('pointerdown', onPointerDown)
+      renderer.domElement.removeEventListener('pointerup', releaseTouch, true)
       renderer.domElement.removeEventListener('pointerup', onPointerUp)
+      renderer.domElement.removeEventListener(
+        'pointercancel',
+        releaseTouch,
+        true
+      )
+      renderer.domElement.removeEventListener('pointercancel', onPointerCancel)
       renderer.domElement.removeEventListener('pointermove', onPointerMove)
       renderer.domElement.removeEventListener('pointerleave', onPointerLeave)
       renderer.domElement.removeEventListener('keydown', onKeyDown)
@@ -855,17 +972,19 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
         </div>
       )}
       <div className={styles.instructions}>
-        <span>
+        <span className={styles.desktopInstructions}>
           <PlaygroundIcon name="reset" size={14} /> Drag or use arrow keys to
           rotate
         </span>
-        <span>
-          <PlaygroundIcon name="search" size={14} /> Scroll, pinch, or use + / −
-          to zoom
+        <span className={styles.mobileInstructions}>
+          <PlaygroundIcon name="reset" size={14} /> Swipe to scroll · two
+          fingers to rotate
         </span>
         <span>
-          <PlaygroundIcon name="sparkles" size={14} /> Click a node to inspect
-          it
+          <PlaygroundIcon name="search" size={14} /> Pinch or use + / − to zoom
+        </span>
+        <span>
+          <PlaygroundIcon name="sparkles" size={14} /> Tap a node to inspect it
         </span>
       </div>
       {hovered && (

@@ -17,6 +17,11 @@
   gap: 24px;
   margin-bottom: 24px;
 
+  > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
   h1 {
     margin: 10px 0;
     font-family: 'Product Sans', sans-serif;
@@ -99,6 +104,7 @@
     align-items: center;
     gap: 7px;
     flex-shrink: 0;
+    min-height: 44px;
     padding: 8px 12px;
     border: 1px solid transparent;
     border-radius: 999px;
@@ -137,11 +143,11 @@
   }
 
   .header {
-    flex-direction: column-reverse;
     gap: 18px;
 
     h1 {
       font-size: 32px;
+      overflow-wrap: anywhere;
     }
 
     p {
@@ -150,12 +156,17 @@
   }
 
   .backLink {
-    align-self: flex-end;
+    min-height: 44px;
     padding: 8px 12px;
+
+    @include themed-styles {
+      color: themed-color(text-high-contrast);
+    }
   }
 
   .featureNav {
     margin-right: -14px;
     margin-bottom: 18px;
+    scroll-padding-inline: 14px;
   }
 }

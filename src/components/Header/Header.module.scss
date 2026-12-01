@@ -191,4 +191,44 @@
 .mobileLogo {
   display: flex;
   align-items: center;
+  min-height: 44px;
+}
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px;
+  border: none;
+
+  @include themed-styles {
+    background: transparent;
+  }
+
+  svg {
+    @include themed-styles {
+      fill: themed-color(dots);
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  .navigation {
+    scroll-padding-inline: 16px;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation {
+    scroll-behavior: auto;
+  }
 }

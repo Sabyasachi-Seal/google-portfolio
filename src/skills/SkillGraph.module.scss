@@ -564,10 +564,10 @@
     padding: 6px 4px;
   }
   .nodeName {
-    font-size: 8px;
+    font-size: 12px;
   }
   .nodeType {
-    font-size: 6px;
+    font-size: 10px;
   }
   .nodeIcon {
     width: 23px;
@@ -585,6 +585,39 @@
   }
   .details {
     padding: 20px;
+  }
+
+  .viewControls {
+    flex-wrap: wrap;
+
+    button {
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+  }
+
+  .filters button {
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .connections button {
+    min-height: 44px;
+    padding: 9px;
+    font-size: 12px;
+  }
+
+  .connectionText strong {
+    font-size: 12px;
+  }
+
+  .connectionText small {
+    font-size: 11px;
+  }
+
+  .projects a {
+    min-height: 44px;
   }
 }
 

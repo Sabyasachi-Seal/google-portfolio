@@ -55,7 +55,7 @@ export const CommandPalette: React.FC = () => {
     return commands.filter(
       (command) =>
         !text ||
-        `${command.title} ${command.description} ${command.group}`
+        `${command.id} ${command.title} ${command.description} ${command.group}`
           .toLowerCase()
           .includes(text)
     )
@@ -133,6 +133,9 @@ export const CommandPalette: React.FC = () => {
             onClick={closePalette}
             aria-label="Close command palette"
           >
+            <span className={styles.closeIcon} aria-hidden="true">
+              ×
+            </span>
             <kbd>esc</kbd>
           </button>
         </div>

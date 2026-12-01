@@ -26,9 +26,13 @@
     }
 
     > span {
-      color: #1a73e8;
+      color: #1558b0;
       font-size: 9px;
       letter-spacing: 0.07em;
+
+      :global(.theme-dark) & {
+        color: #8ab4f8;
+      }
     }
 
     strong {
@@ -223,6 +227,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    min-height: 44px;
     padding: 13px 12px;
     border: none;
     border-left: 2px solid transparent;
@@ -233,7 +238,7 @@
     text-align: left;
 
     span {
-      color: #7f9aca;
+      color: #a4bcdf;
       font-family: monospace;
       font-size: 10px;
     }
@@ -398,6 +403,10 @@
     flex-direction: column;
     align-items: flex-start;
     padding: 17px 21px;
+
+    a {
+      min-height: 44px;
+    }
   }
 
   .buildImage {

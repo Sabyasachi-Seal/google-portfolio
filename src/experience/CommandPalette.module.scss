@@ -44,6 +44,7 @@
   input {
     flex: 1;
     min-width: 0;
+    min-height: 44px;
     padding: 0;
     border: none;
     outline: none;
@@ -63,6 +64,8 @@
   }
 
   button {
+    min-width: 44px;
+    min-height: 44px;
     padding: 3px;
     border: none;
     color: inherit;
@@ -233,6 +236,10 @@
   }
 }
 
+.closeIcon {
+  display: none;
+}
+
 @media (max-width: 600px) {
   .overlay {
     padding: 65px 10px 16px;
@@ -245,7 +252,19 @@
     padding: 16px;
   }
   .inputRow input {
-    font-size: 14px;
+    font-size: 16px;
+  }
+
+  .inputRow button {
+    font-size: 24px;
+  }
+
+  .inputRow button kbd {
+    display: none;
+  }
+
+  .closeIcon {
+    display: inline;
   }
   .results {
     max-height: calc(100dvh - 220px);

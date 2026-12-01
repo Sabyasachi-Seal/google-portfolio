@@ -435,9 +435,14 @@
 
 @media (max-width: 650px) {
   .showcase {
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
     padding: 20px;
     border-radius: 24px;
+  }
+
+  .story {
+    grid-row: 1;
   }
 
   .stage {
@@ -467,7 +472,8 @@
   }
 
   .story h2 {
-    font-size: 38px;
+    font-size: 34px;
+    overflow-wrap: anywhere;
   }
 
   .lede {

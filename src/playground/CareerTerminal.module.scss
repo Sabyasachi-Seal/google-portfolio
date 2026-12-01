@@ -526,8 +526,9 @@
     overscroll-behavior: auto;
   }
 
-  .diffPanel:not(.expandedDiff) {
-    display: none;
+  .expandedDiff {
+    grid-row: 1;
+    scroll-margin-top: 16px;
   }
 
   .expandedDiff .diffHeader button {
@@ -545,8 +546,16 @@
     padding: 9px;
 
     button {
-      padding: 6px 8px;
-      font-size: 10px;
+      min-height: 44px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    output {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      margin-left: auto;
     }
   }
 
@@ -560,11 +569,12 @@
   }
 
   .stopLabel {
-    font-size: 8px;
+    font-size: 7px;
     stroke-width: 3px;
   }
 
   .commitCard {
+    min-width: 0;
     padding: 15px;
   }
 
@@ -587,7 +597,17 @@
   }
 
   .diffHeader {
-    font-size: 8px;
+    font-size: 10px;
+  }
+
+  .diffBranch {
+    display: none;
+  }
+
+  .diffHeader button {
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -10px -10px auto;
   }
 }
 

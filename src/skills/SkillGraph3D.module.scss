@@ -69,7 +69,7 @@
     height: 100%;
     outline: none;
     cursor: grab;
-    touch-action: none;
+    touch-action: pan-y;
 
     &:focus-visible {
       outline: 2px solid #8ab4f8;
@@ -398,7 +398,7 @@
 
 @media (max-width: 500px) {
   .canvas {
-    height: 500px;
+    height: 420px;
   }
   .canvasHeader h2 {
     max-width: 235px;
@@ -423,6 +423,76 @@
   }
   .selectedSummary > span:not(.selectedDot) {
     width: 100%;
+  }
+}
+
+.mobileInstructions {
+  display: none !important;
+}
+
+@media (max-width: 800px) {
+  .canvasHeader {
+    top: 16px;
+
+    > div > span {
+      font-size: 10px;
+    }
+  }
+
+  .canvasTools {
+    top: 138px;
+
+    button {
+      min-height: 44px;
+      padding: 8px 11px;
+      font-size: 11px;
+    }
+  }
+
+  .instructions {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .desktopInstructions {
+    display: none !important;
+  }
+
+  .mobileInstructions {
+    display: inline-flex !important;
+  }
+
+  .relationships button {
+    min-height: 44px;
+    flex-wrap: wrap;
+
+    strong {
+      font-size: 13px;
+    }
+
+    small {
+      flex-basis: calc(100% - 24px);
+      margin-left: 14px;
+      font-size: 11px;
+    }
+  }
+
+  .accessibleList summary {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .nodeList button {
+    flex-wrap: wrap;
+    min-height: 52px;
+    padding: 10px;
+    font-size: 12px;
+
+    small {
+      flex-basis: 100%;
+      margin-left: 11px;
+      font-size: 10px;
+    }
   }
 }
 

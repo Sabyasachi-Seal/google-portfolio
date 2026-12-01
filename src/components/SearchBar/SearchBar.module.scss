@@ -47,6 +47,11 @@
       background-color: themed-color(search-bar-hover-background);
     }
 
+    &:focus-within {
+      outline: 2px solid themed-color(secondary-accent);
+      outline-offset: 3px;
+    }
+
     &.nonempty {
       background-color: themed-color(search-bar-hover-background);
     }

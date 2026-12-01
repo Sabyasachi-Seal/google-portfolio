@@ -71,6 +71,7 @@
 
   button {
     flex-shrink: 0;
+    min-height: 44px;
     padding: 7px 12px;
     border: 1px solid transparent;
     border-radius: 999px;
@@ -368,6 +369,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    min-height: 44px;
     padding-top: 14px;
     border-top: 1px solid transparent;
     font-size: 12px;
@@ -443,9 +445,14 @@
   }
 }
 
-@media (max-width: 410px) {
+@media (max-width: 600px) {
   .gallery {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .close {
+    width: 44px;
+    height: 44px;
   }
 }
 

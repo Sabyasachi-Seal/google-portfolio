@@ -40,11 +40,16 @@ export const SkillGraph: React.FC = () => {
     [category]
   )
 
-  const select = useCallback((node: SkillNode) => {
-    setSelectedId(node.id)
-    setFocus(true)
-    setZoomed(true)
-  }, [])
+  const select = useCallback(
+    (node: SkillNode) => {
+      setSelectedId(node.id)
+      if (is3D) {
+        setFocus(true)
+        setZoomed(true)
+      } else setZoomed(false)
+    },
+    [is3D]
+  )
 
   return (
     <PlaygroundLayout
@@ -69,6 +74,7 @@ export const SkillGraph: React.FC = () => {
             onClick={() => {
               setIs3D((value) => !value)
               setZoomed(false)
+              setFocus(false)
             }}
             aria-pressed={is3D}
             className={styles.view3DButton}
@@ -131,7 +137,7 @@ export const SkillGraph: React.FC = () => {
             aria-label="Interactive technology relationship graph"
           >
             <div
-              className={styles.graph}
+              className={`${styles.graph} ${zoomed ? styles.zoomedGraph : ''}`}
               role="group"
               aria-label={`${visibleNodes.length} technologies shown`}
             >

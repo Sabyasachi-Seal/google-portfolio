@@ -149,6 +149,13 @@
     &:focus {
       outline: none;
     }
+
+    @include themed-styles {
+      &:focus-visible {
+        outline: 2px solid themed-color(secondary-accent);
+        outline-offset: 2px;
+      }
+    }
   }
 
   button {

@@ -127,9 +127,17 @@
     display: none;
   }
   .dock button {
+    min-height: 44px;
     padding: 8px;
   }
   .commandButton span {
     display: inline;
+  }
+  .commandButton kbd {
+    display: none;
+  }
+  .asteroidButton {
+    min-width: 44px;
+    justify-content: center;
   }
 }

@@ -299,17 +299,36 @@ export const CareerTerminal: React.FC = () => {
   const [reducedMotion, setReducedMotion] = useState(false)
   const graphRef = useRef<HTMLElement>(null)
   const nodeRefs = useRef<Record<string, HTMLDivElement | null>>({})
+  const deliberateSelection = useRef(false)
   const currentIndex = milestones.findIndex((item) => item.id === selectedId)
   const selected = milestones[currentIndex] ?? milestones[0]
   const progress = ((currentIndex + 1) / milestones.length) * 100
 
   const choose = (index: number, reveal = false) => {
     const bounded = Math.max(0, Math.min(index, milestones.length - 1))
+    const active = selectedId === milestones[bounded].id
+    deliberateSelection.current = true
     setSelectedId(milestones[bounded].id)
     setPlaying(false)
+    if (reveal && active && expanded) {
+      setExpanded(false)
+      return
+    }
     if (reveal) {
       setExpanded(true)
       setPlaying(false)
+      if (window.innerWidth <= 900)
+        window.requestAnimationFrame(() =>
+          document
+            .getElementById(`milestone-${milestones[bounded].id}`)
+            ?.scrollIntoView({
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+                .matches
+                ? 'instant'
+                : 'smooth',
+              block: 'start',
+            })
+        )
     }
   }
 
@@ -366,10 +385,12 @@ export const CareerTerminal: React.FC = () => {
     let previousY = window.scrollY
     let ignoreUntil = 0
     const onScroll = () => {
+      if (deliberateSelection.current) return
       const currentY = window.scrollY
       const delta = currentY - previousY
       previousY = currentY
       if (Math.abs(delta) < 4) return
+      deliberateSelection.current = false
       // Browser-driven focus scrolling is not a journey gesture.
       const active = document.activeElement as HTMLElement | null
       if (
@@ -435,8 +456,12 @@ export const CareerTerminal: React.FC = () => {
       Math.max(max, ...milestone.stops.map((label) => label.length)),
     0
   )
-  const labelColumn = maxLabelLength * (compact ? 5 : 6.2) + 20
-  const railWidth = lastLaneX + labelColumn + (compact ? 12 : 16)
+  const narrowPhone = graphSize.width > 1 && graphSize.width < 480
+  const labelColumn =
+    maxLabelLength * (narrowPhone ? 4.6 : compact ? 5 : 6.2) + 14
+  const railWidth = narrowPhone
+    ? Math.round(graphSize.width * 0.46)
+    : lastLaneX + labelColumn + (compact ? 8 : 16)
   const laneColor: Record<Milestone['lane'], string> = {
     main: 'var(--lane-main)',
     backend: 'var(--lane-backend)',
@@ -599,7 +624,10 @@ export const CareerTerminal: React.FC = () => {
           {measured && (
             <svg
               className={styles.branchGraph}
-              viewBox={`0 0 ${graphSize.width} ${graphSize.height}`}
+              viewBox={`0 0 ${Math.max(
+                graphSize.width,
+                lastLaneX + labelColumn + 12
+              )} ${graphSize.height}`}
               aria-hidden="true"
             >
               <line
@@ -745,7 +773,13 @@ export const CareerTerminal: React.FC = () => {
         <MilestoneDetail
           milestone={selected}
           expanded={expanded}
-          onClose={() => setExpanded(false)}
+          onClose={() => {
+            deliberateSelection.current = true
+            setExpanded(false)
+            nodeRefs.current[selected.id]
+              ?.querySelector('button')
+              ?.focus({ preventScroll: true })
+          }}
         />
       </div>
       <p className={styles.mobileHint} aria-live="polite">
