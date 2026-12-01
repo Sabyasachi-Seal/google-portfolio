@@ -141,9 +141,7 @@ export const CareerTerminal: React.FC = () => {
   const [selectedId, setSelectedId] = useState(milestones[0].id)
   const [playing, setPlaying] = useState(false)
   const [expanded, setExpanded] = useState(false)
-  const [positions, setPositions] = useState<
-    Record<string, { x: number; y: number }>
-  >({})
+  const [positions, setPositions] = useState<Record<string, number>>({})
   const [graphSize, setGraphSize] = useState({ width: 1, height: 1 })
   const [reducedMotion, setReducedMotion] = useState(false)
   const graphRef = useRef<HTMLElement>(null)
@@ -191,15 +189,11 @@ export const CareerTerminal: React.FC = () => {
       if (!graph) return
       const rect = graph.getBoundingClientRect()
       setGraphSize({ width: rect.width, height: rect.height })
-      const next: Record<string, { x: number; y: number }> = {}
+      const next: Record<string, number> = {}
       milestones.forEach((milestone) => {
         const node = nodeRefs.current[milestone.id]
         if (!node) return
-        const box = node.getBoundingClientRect()
-        next[milestone.id] = {
-          x: box.left - rect.left + (milestone.lane === 'main' ? 13.5 : 34.5),
-          y: box.top - rect.top + 28.5,
-        }
+        next[milestone.id] = node.getBoundingClientRect().top - rect.top + 28.5
       })
       setPositions(next)
     }
@@ -265,16 +259,37 @@ export const CareerTerminal: React.FC = () => {
     }
   }, [])
 
-  const points = milestones
-    .map((milestone) => positions[milestone.id])
-    .filter(Boolean)
-  const mainPoints = points.map((point) => `${point.x},${point.y}`).join(' ')
-  const pathBetween = (
-    from: { x: number; y: number },
-    to: { x: number; y: number }
-  ) => {
-    const middle = (from.y + to.y) / 2
-    return `M ${from.x} ${from.y} C ${from.x} ${middle}, ${to.x} ${middle}, ${to.x} ${to.y}`
+  const compact = graphSize.width > 1 && graphSize.width < 560
+  const laneGap = compact ? 14 : 22
+  const laneStart = compact ? 13 : 18
+  const laneX = (lane: Milestone['lane']) =>
+    laneStart +
+    (lane === 'main' ? 0 : lane === 'backend' ? laneGap : laneGap * 2)
+  const railWidth = laneX('community') + (compact ? 12 : 16)
+  const laneColor: Record<Milestone['lane'], string> = {
+    main: 'var(--lane-main)',
+    backend: 'var(--lane-backend)',
+    community: 'var(--lane-community)',
+  }
+  const measured = milestones.every(
+    (milestone) => positions[milestone.id] !== undefined
+  )
+  const stations = milestones.map((milestone) => ({
+    milestone,
+    x: laneX(milestone.lane),
+    y: positions[milestone.id] ?? 0,
+  }))
+  const mainX = laneX('main')
+  const firstY = stations[0]?.y ?? 0
+  const lastY = stations[stations.length - 1]?.y ?? 0
+
+  // A branch leaves main at 45°, runs parallel, and merges back.
+  const branchPath = (x: number, y: number) => {
+    const dx = Math.abs(x - mainX)
+    const half = 26
+    return `M ${mainX} ${y - half - dx} L ${x} ${y - half} L ${x} ${
+      y + half
+    } L ${mainX} ${y + half + dx}`
   }
 
   return (
@@ -347,6 +362,7 @@ export const CareerTerminal: React.FC = () => {
           className={styles.graph}
           aria-label="Interactive engineering timeline"
           ref={graphRef}
+          style={{ '--rail-w': `${railWidth}px` } as React.CSSProperties}
         >
           <div className={styles.graphHeader}>
             <span>GRAPH / career.log</span>
@@ -357,55 +373,83 @@ export const CareerTerminal: React.FC = () => {
             <span className={styles.legendBackend}>backend-ai</span>
             <span className={styles.legendCommunity}>community</span>
           </div>
-          {points.length === milestones.length && (
+          {measured && (
             <svg
               className={styles.branchGraph}
               viewBox={`0 0 ${graphSize.width} ${graphSize.height}`}
               aria-hidden="true"
             >
-              <polyline points={mainPoints} className={styles.mainTrack} />
-              <polyline
-                points={points
-                  .slice(0, currentIndex + 1)
-                  .map((point) => `${point.x},${point.y}`)
-                  .join(' ')}
-                className={styles.progressRoute}
+              <line
+                x1={mainX}
+                y1={firstY - 26}
+                x2={mainX}
+                y2={lastY + 26}
+                className={styles.metroMain}
               />
-              {currentIndex > 0 && (
-                <circle r="6" className={styles.traveler}>
-                  <animateMotion
-                    dur="0.5s"
-                    path={pathBetween(
-                      points[currentIndex - 1],
-                      points[currentIndex]
-                    )}
-                    fill="freeze"
-                  />
-                </circle>
-              )}
-              {milestones.slice(0, -1).map((milestone, index) => {
-                const next = milestones[index + 1]
-                return (
+              {stations
+                .filter((station) => station.milestone.lane !== 'main')
+                .map((station) => (
                   <path
-                    key={next.id}
-                    d={pathBetween(points[index], points[index + 1])}
-                    className={styles[`track-${next.lane}`]}
+                    key={`branch-${station.milestone.id}`}
+                    d={branchPath(station.x, station.y)}
+                    className={styles.metroBranch}
+                    style={{
+                      stroke: laneColor[station.milestone.lane],
+                    }}
                   />
-                )
-              })}
-              {milestones.map((milestone, index) => {
-                const point = points[index]
-                const active = index <= currentIndex
+                ))}
+              {!reducedMotion && (
+                <g
+                  className={styles.train}
+                  fill={laneColor[selected.lane]}
+                  style={{
+                    transform: `translate(${stations[currentIndex].x}px, ${stations[currentIndex].y}px)`,
+                  }}
+                >
+                  <rect x={-9} y={-4.5} width={18} height={9} rx={4.5} />
+                  <rect
+                    x={-5}
+                    y={-2}
+                    width={10}
+                    height={4}
+                    rx={1.5}
+                    fill="var(--station-fill)"
+                    opacity={0.9}
+                  />
+                </g>
+              )}
+              {stations.map((station, index) => {
+                const active = index === currentIndex
+                const reached = index <= currentIndex
+                const color = laneColor[station.milestone.lane]
                 return (
-                  <circle
-                    key={`marker-${milestone.id}`}
-                    cx={point.x}
-                    cy={point.y}
-                    r={index === currentIndex ? 8 : 5}
-                    className={`${styles.graphMarker} ${
-                      active ? styles.activeMarker : ''
-                    } ${styles[`marker-${milestone.lane}`]}`}
-                  />
+                  <g key={`station-${station.milestone.id}`}>
+                    {active && (
+                      <circle
+                        cx={station.x}
+                        cy={station.y}
+                        r={14}
+                        fill={color}
+                        opacity={0.14}
+                      />
+                    )}
+                    <circle
+                      cx={station.x}
+                      cy={station.y}
+                      r={active ? 8 : 6}
+                      fill={reached ? color : 'var(--station-fill)'}
+                      stroke={color}
+                      strokeWidth={3}
+                    />
+                    {active && (
+                      <circle
+                        cx={station.x}
+                        cy={station.y}
+                        r={2.5}
+                        fill="var(--station-fill)"
+                      />
+                    )}
+                  </g>
                 )
               })}
             </svg>
@@ -414,20 +458,13 @@ export const CareerTerminal: React.FC = () => {
             const active = selected.id === milestone.id
             return (
               <div
-                className={`${styles.timelineEntry} ${
-                  index <= currentIndex ? styles.reached : ''
-                }`}
+                className={styles.timelineEntry}
                 key={milestone.id}
                 ref={(node) => {
                   nodeRefs.current[milestone.id] = node
                 }}
               >
-                <div
-                  className={`${styles.branchRail} ${
-                    styles[`lane-${milestone.lane}`]
-                  }`}
-                  aria-hidden="true"
-                ></div>
+                <div className={styles.branchRail} aria-hidden="true"></div>
                 <button
                   type="button"
                   className={`${styles.commitCard} ${

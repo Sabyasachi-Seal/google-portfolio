@@ -113,11 +113,23 @@
 }
 
 .graph {
+  --lane-main: #1a73e8;
+  --lane-backend: #188038;
+  --lane-community: #b06000;
+  --station-fill: #ffffff;
+
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 18px;
   min-width: 0;
+}
+
+:global(.theme-dark) .graph {
+  --lane-main: #8ab4f8;
+  --lane-backend: #81c995;
+  --lane-community: #fdd663;
+  --station-fill: #171717;
 }
 
 .graphHeader,
@@ -152,36 +164,24 @@
 
     &::before {
       content: '';
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
+      width: 14px;
+      height: 3px;
+      border-radius: 99px;
       background: currentColor;
     }
   }
 }
 
 .legendMain {
-  color: #1a73e8;
+  color: var(--lane-main);
 }
 
 .legendBackend {
-  color: #188038;
+  color: var(--lane-backend);
 }
 
 .legendCommunity {
-  color: #b06000;
-}
-
-:global(.theme-dark) {
-  .legendMain {
-    color: #8ab4f8;
-  }
-  .legendBackend {
-    color: #81c995;
-  }
-  .legendCommunity {
-    color: #fdd663;
-  }
+  color: var(--lane-community);
 }
 
 .branchGraph {
@@ -194,121 +194,35 @@
   pointer-events: none;
 }
 
-.mainTrack,
-.branchGraph path {
+.metroMain {
+  stroke: var(--lane-main);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.metroBranch {
   fill: none;
-  stroke: #1a73e8;
-  stroke-width: 3;
+  stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.branchGraph .track-backend {
-  stroke: #34a853;
-}
-
-.branchGraph .track-community {
-  stroke: #f9ab00;
-}
-
-.progressRoute {
-  fill: none;
-  stroke: #8ab4f8;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px #8ab4f855);
-}
-
-.traveler {
-  fill: #fff;
-  stroke: #1a73e8;
-  stroke-width: 3;
-  filter: drop-shadow(0 0 5px #8ab4f8);
-}
-
-.graphMarker {
-  stroke-width: 3px;
-  fill: #1a73e8;
-  stroke: #1a73e8;
-}
-
-.activeMarker {
-  stroke: #8ab4f8;
-  fill: #1a73e8;
-}
-
-.marker-backend {
-  stroke: #34a853;
-}
-
-.marker-community {
-  stroke: #f9ab00;
-}
-
-.activeMarker.marker-backend {
-  fill: #34a853;
-}
-
-.activeMarker.marker-community {
-  fill: #f9ab00;
+.train {
+  transition: transform 450ms ease;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.28));
 }
 
 .timelineEntry {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: var(--rail-w, 78px) minmax(0, 1fr);
+  gap: 10px;
 }
 
 .branchRail {
   position: relative;
   pointer-events: none;
-}
-
-.commitDot {
-  position: absolute;
-  top: 21px;
-  left: 6px;
-  width: 15px;
-  height: 15px;
-  border: 3px solid #1a73e8;
-  border-radius: 50%;
-  transition: transform 250ms ease, background 250ms ease;
-
-  @include themed-styles {
-    background: themed-color(background);
-  }
-}
-
-.lane-backend .commitDot {
-  left: 27px;
-  border-color: #34a853;
-}
-
-.lane-community .commitDot {
-  left: 27px;
-  border-color: #f9ab00;
-}
-
-.reached .commitDot {
-  background: #1a73e8;
-  box-shadow: 0 0 0 4px #1a73e81c;
-}
-
-.lane-backend.reached .commitDot {
-  background: #34a853;
-  box-shadow: 0 0 0 4px #34a8531c;
-}
-
-.lane-community.reached .commitDot {
-  background: #f9ab00;
-  box-shadow: 0 0 0 4px #f9ab001c;
-}
-
-.timelineEntry:has(.activeCommit) .commitDot {
-  transform: scale(1.3);
 }
 
 .commitCard {
@@ -598,7 +512,6 @@
   }
 
   .timelineEntry {
-    grid-template-columns: 42px minmax(0, 1fr);
     gap: 6px;
   }
 
@@ -631,7 +544,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .commitCard,
-  .commitDot,
   .progressTrack span {
     transition: none;
   }

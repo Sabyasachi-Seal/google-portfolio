@@ -66,6 +66,7 @@
 }
 
 .projectRow {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -93,10 +94,33 @@
 }
 
 .selectedRow {
-  border-left: 3px solid #1a73e8 !important;
-
   @include themed-styles {
     background: themed-color(background-contrast);
+  }
+}
+
+// Station node on the card edge, matching the Journey graph markers.
+.projectRow::before {
+  content: '';
+  position: absolute;
+  top: 25px;
+  left: -6px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  transition: transform 180ms ease;
+
+  @include themed-styles {
+    border-color: themed-color(secondary-accent);
+  }
+}
+
+.selectedRow::before {
+  transform: scale(1.25);
+
+  @include themed-styles {
+    background: themed-color(secondary-accent);
   }
 }
 
@@ -452,6 +476,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .projectRow,
+  .projectRow::before,
   .card {
     transition: none;
   }
