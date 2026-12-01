@@ -35,6 +35,7 @@ interface GraphScene {
   suspend: () => void
   previewNode: (node: SkillNode | null) => void
   setSpinning: (spinning: boolean) => void
+  placeHoverPreview: () => void
 }
 
 const makeLabel = (text: string, color: string, subtitle: string) => {
@@ -99,6 +100,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
   onSelect,
 }) => {
   const mountRef = useRef<HTMLDivElement>(null)
+  const previewRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<GraphScene | null>(null)
   const scheduleRenderRef = useRef<() => void>(() => undefined)
   const motionAllowedRef = useRef(true)
@@ -617,12 +619,32 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
           ? 0.35
           : hoveredRef.current
           ? 0.025
-          : 0.08
+          : 0.42
       })
+    }
+    const placeHoverPreview = () => {
+      const previewElement = previewRef.current
+      const node = graphNodes.find((item) => item.id === hoveredRef.current?.id)
+      if (!previewElement || !node) return
+      const point = node.mesh
+        .getWorldPosition(new THREE.Vector3())
+        .project(camera)
+      const x = ((point.x + 1) / 2) * mount.clientWidth
+      const y = ((1 - point.y) / 2) * mount.clientHeight
+      const width = Math.min(300, mount.clientWidth - 32)
+      const left = Math.max(
+        16,
+        Math.min(x + 24, mount.clientWidth - width - 16)
+      )
+      const top = Math.max(105, Math.min(y - 20, mount.clientHeight - 170))
+      previewElement.style.left = `${left}px`
+      previewElement.style.top = `${top}px`
+      previewElement.style.width = `${width}px`
     }
     const previewNode = (node: SkillNode | null) => {
       hoveredRef.current = node
       applyHighlights()
+      placeHoverPreview()
       render()
     }
     const setSpinning = (spinning: boolean) => {
@@ -641,6 +663,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
       render,
       previewNode,
       setSpinning,
+      placeHoverPreview,
       suspend: () => {
         cancelAnimationFrame(animationId)
         animationId = 0
@@ -674,6 +697,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
         })
       }
       applyHighlights()
+      placeHoverPreview()
       render()
       animationId = requestAnimationFrame(animate)
     }
@@ -844,19 +868,19 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
           it
         </span>
       </div>
-      <div className={styles.hoverPreview} role="status" aria-live="polite">
-        {hoveredRef.current ? (
-          <div key={hoveredRef.current.id}>
-            <strong>{hoveredRef.current.name}</strong>
-            <span>{hoveredRef.current.description}</span>
-            <small>Click to pin this technology and its relationships.</small>
-          </div>
-        ) : (
-          <span>
-            Hover a node to preview it. Click to keep its details open.
-          </span>
-        )}
-      </div>
+      {hovered && (
+        <div
+          className={styles.hoverPreview}
+          ref={previewRef}
+          data-node-preview
+          role="status"
+          aria-live="polite"
+        >
+          <strong>{hovered.name}</strong>
+          <span>{hovered.description}</span>
+          <small>Click to pin this technology and its relationships.</small>
+        </div>
+      )}
       <div className={styles.relationshipPanel} aria-live="polite">
         <div>
           <span className={styles.panelKicker}>SELECTED TECHNOLOGY</span>

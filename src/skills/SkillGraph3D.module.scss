@@ -119,9 +119,9 @@
 
 .hoverPreview {
   position: absolute;
-  z-index: 4;
-  right: 23px;
-  bottom: 22px;
+  z-index: 6;
+  top: 180px;
+  left: 24px;
   display: flex;
   flex-direction: column;
   gap: 5px;
