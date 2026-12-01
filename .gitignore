@@ -44,3 +44,5 @@ yarn-error.log*
 
 # Local Netlify folder
 .netlify
+
+.slim/deepwork/

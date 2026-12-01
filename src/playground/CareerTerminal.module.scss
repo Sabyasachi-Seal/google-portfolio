@@ -116,6 +116,7 @@
   --lane-main: #1a73e8;
   --lane-backend: #188038;
   --lane-community: #b06000;
+  --lane-root: #9334e6;
   --station-fill: #ffffff;
 
   position: relative;
@@ -129,6 +130,7 @@
   --lane-main: #8ab4f8;
   --lane-backend: #81c995;
   --lane-community: #fdd663;
+  --lane-root: #d7aefb;
   --station-fill: #171717;
 }
 
@@ -182,6 +184,10 @@
 
 .legendCommunity {
   color: var(--lane-community);
+}
+
+.legendRoot {
+  color: var(--lane-root);
 }
 
 .branchGraph {

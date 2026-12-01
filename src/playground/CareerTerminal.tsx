@@ -8,7 +8,7 @@ interface Milestone {
   date: string
   title: string
   branch: string
-  lane: 'main' | 'backend' | 'community'
+  lane: 'main' | 'backend' | 'community' | 'root'
   summary: string
   role: string
   changes: Array<{ type: 'add' | 'context'; text: string }>
@@ -114,8 +114,8 @@ const milestones: Milestone[] = [
     id: 'education',
     date: '2020 — 2024',
     title: 'Start with computer science. Stay curious.',
-    branch: 'main',
-    lane: 'main',
+    branch: 'root',
+    lane: 'root',
     summary: 'B.Tech, Computer Science · Techno Main Salt Lake · Kolkata',
     role: 'The foundation for the systems, cloud, and community work that followed.',
     changes: [
@@ -141,7 +141,9 @@ export const CareerTerminal: React.FC = () => {
   const [selectedId, setSelectedId] = useState(milestones[0].id)
   const [playing, setPlaying] = useState(false)
   const [expanded, setExpanded] = useState(false)
-  const [positions, setPositions] = useState<Record<string, number>>({})
+  const [boxes, setBoxes] = useState<
+    Record<string, { y: number; height: number }>
+  >({})
   const [graphSize, setGraphSize] = useState({ width: 1, height: 1 })
   const [reducedMotion, setReducedMotion] = useState(false)
   const graphRef = useRef<HTMLElement>(null)
@@ -189,13 +191,17 @@ export const CareerTerminal: React.FC = () => {
       if (!graph) return
       const rect = graph.getBoundingClientRect()
       setGraphSize({ width: rect.width, height: rect.height })
-      const next: Record<string, number> = {}
+      const next: Record<string, { y: number; height: number }> = {}
       milestones.forEach((milestone) => {
         const node = nodeRefs.current[milestone.id]
         if (!node) return
-        next[milestone.id] = node.getBoundingClientRect().top - rect.top + 28.5
+        const box = node.getBoundingClientRect()
+        next[milestone.id] = {
+          y: box.top - rect.top + 28.5,
+          height: box.height,
+        }
       })
-      setPositions(next)
+      setBoxes(next)
     }
     const observer = new ResizeObserver(measure)
     if (graphRef.current) observer.observe(graphRef.current)
@@ -264,33 +270,53 @@ export const CareerTerminal: React.FC = () => {
   const laneStart = compact ? 13 : 18
   const laneX = (lane: Milestone['lane']) =>
     laneStart +
-    (lane === 'main' ? 0 : lane === 'backend' ? laneGap : laneGap * 2)
+    (lane === 'main' ? 0 : lane === 'community' ? laneGap * 2 : laneGap)
   const railWidth = laneX('community') + (compact ? 12 : 16)
   const laneColor: Record<Milestone['lane'], string> = {
     main: 'var(--lane-main)',
     backend: 'var(--lane-backend)',
     community: 'var(--lane-community)',
+    root: 'var(--lane-root)',
   }
-  const measured = milestones.every(
-    (milestone) => positions[milestone.id] !== undefined
-  )
+  const measured = milestones.every((milestone) => boxes[milestone.id])
   const stations = milestones.map((milestone) => ({
     milestone,
     x: laneX(milestone.lane),
-    y: positions[milestone.id] ?? 0,
+    y: boxes[milestone.id]?.y ?? 0,
   }))
   const mainX = laneX('main')
-  const firstY = stations[0]?.y ?? 0
-  const lastY = stations[stations.length - 1]?.y ?? 0
+  const cardTop = (milestone: Milestone) => (boxes[milestone.id]?.y ?? 0) - 28.5
+  const cardBottom = (milestone: Milestone) =>
+    cardTop(milestone) + (boxes[milestone.id]?.height ?? 0)
+  const firstTop = cardTop(milestones[0])
+  const lastBottom = cardBottom(milestones[milestones.length - 1])
 
-  // A branch leaves main at 45°, runs parallel, and merges back.
-  const branchPath = (x: number, y: number) => {
+  // A branch leaves main at 45°, runs the card's full height, and merges back.
+  const branchPath = (x: number, top: number, bottom: number) => {
     const dx = Math.abs(x - mainX)
-    const half = 26
-    return `M ${mainX} ${y - half - dx} L ${x} ${y - half} L ${x} ${
-      y + half
-    } L ${mainX} ${y + half + dx}`
+    return `M ${mainX} ${top - dx} L ${x} ${top} L ${x} ${bottom} L ${mainX} ${
+      bottom + dx
+    }`
   }
+
+  // Every change inside a milestone is a stop on that milestone's lane.
+  const stops = milestones.flatMap((milestone, index) => {
+    const box = boxes[milestone.id]
+    if (!box) return []
+    const start = box.y + 26
+    const end = Math.max(start + 12, cardBottom(milestone) - 12)
+    const step =
+      milestone.changes.length > 1
+        ? (end - start) / (milestone.changes.length - 1)
+        : 0
+    return milestone.changes.map((_, stopIndex) => ({
+      key: `${milestone.id}-${stopIndex}`,
+      x: laneX(milestone.lane),
+      y: start + step * stopIndex,
+      color: laneColor[milestone.lane],
+      reached: index <= currentIndex,
+    }))
+  })
 
   return (
     <PlaygroundLayout
@@ -372,6 +398,7 @@ export const CareerTerminal: React.FC = () => {
             <span className={styles.legendMain}>main</span>
             <span className={styles.legendBackend}>backend-ai</span>
             <span className={styles.legendCommunity}>community</span>
+            <span className={styles.legendRoot}>root</span>
           </div>
           {measured && (
             <svg
@@ -381,9 +408,9 @@ export const CareerTerminal: React.FC = () => {
             >
               <line
                 x1={mainX}
-                y1={firstY - 26}
+                y1={firstTop - 26}
                 x2={mainX}
-                y2={lastY + 26}
+                y2={lastBottom + 26}
                 className={styles.metroMain}
               />
               {stations
@@ -391,13 +418,28 @@ export const CareerTerminal: React.FC = () => {
                 .map((station) => (
                   <path
                     key={`branch-${station.milestone.id}`}
-                    d={branchPath(station.x, station.y)}
+                    d={branchPath(
+                      station.x,
+                      cardTop(station.milestone),
+                      cardBottom(station.milestone)
+                    )}
                     className={styles.metroBranch}
                     style={{
                       stroke: laneColor[station.milestone.lane],
                     }}
                   />
                 ))}
+              {stops.map((stop) => (
+                <circle
+                  key={stop.key}
+                  cx={stop.x}
+                  cy={stop.y}
+                  r={stop.reached ? 3 : 2.5}
+                  fill="var(--station-fill)"
+                  stroke={stop.color}
+                  strokeWidth={stop.reached ? 3 : 2}
+                />
+              ))}
               {!reducedMotion && (
                 <g
                   className={styles.train}
