@@ -218,6 +218,19 @@
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.28));
 }
 
+.stopLabel {
+  font-family: monospace;
+  font-size: 10px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  stroke-width: 4px;
+
+  @include themed-styles {
+    fill: themed-color(text-med-contrast);
+    stroke: themed-color(background-contrast);
+  }
+}
+
 .timelineEntry {
   position: relative;
   z-index: 1;
@@ -519,6 +532,11 @@
 
   .timelineEntry {
     gap: 6px;
+  }
+
+  .stopLabel {
+    font-size: 8px;
+    stroke-width: 3px;
   }
 
   .commitCard {

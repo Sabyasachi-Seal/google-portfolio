@@ -11,6 +11,7 @@ interface Milestone {
   lane: 'main' | 'backend' | 'community' | 'root'
   summary: string
   role: string
+  stops: string[]
   changes: Array<{ type: 'add' | 'context'; text: string }>
   stack: string[]
   evidence: { label: string; url: string }
@@ -25,6 +26,13 @@ const milestones: Milestone[] = [
     lane: 'main',
     summary: 'GenAI & ML Engineer · Tata Consultancy Services · Kolkata',
     role: 'From predictive pipelines to agentic remediation and repeatable cloud infrastructure.',
+    stops: [
+      'Failure forecasts',
+      '40% lower MTTR',
+      'A* routing',
+      'Agentic repair',
+      'GCP automation',
+    ],
     changes: [
       {
         type: 'add',
@@ -61,6 +69,7 @@ const milestones: Milestone[] = [
     lane: 'backend',
     summary: 'Software Developer Intern · Webknot Technologies · Remote',
     role: 'Backend data workflows, AI-assisted products, and deployment automation.',
+    stops: ['Data workflows', 'AWS deployment', 'HR agent + CI/CD'],
     changes: [
       {
         type: 'add',
@@ -82,32 +91,167 @@ const milestones: Milestone[] = [
     },
   },
   {
-    id: 'community',
-    date: '2022 — 2024',
-    title: 'Learn in public. Build for the community.',
-    branch: 'feature/community',
+    id: 'mlsa',
+    date: 'JAN 2022 — NOV 2024',
+    title: 'Learn in public. Mentor the next cohort.',
+    branch: 'volunteer/mlsa',
     lane: 'community',
-    summary: 'Microsoft Learn Student Ambassadors · Developer communities',
-    role: 'Community projects, mentoring, and technical learning beyond the job description.',
+    summary: 'Gold Ambassador · Microsoft Learn Student Ambassadors',
+    role: 'Volunteering in education through technical writing, webinars, co-hosted sessions, and student mentoring.',
+    stops: [
+      'Gold milestone',
+      'Cloud webinars',
+      'Beta mentors',
+      'Azure writing',
+    ],
     changes: [
       {
         type: 'add',
         text: 'Reach the Gold Microsoft Learn Student Ambassador milestone.',
       },
-      { type: 'add', text: 'Pass four Microsoft Azure certification exams.' },
       {
         type: 'add',
-        text: 'Create a certificate generator used to support ambassador events.',
+        text: 'Host webinars on Cloud, Certifications, and GitHub, and co-host sessions for other ambassadors.',
+      },
+      {
+        type: 'add',
+        text: 'Mentor students working toward the Beta milestone.',
       },
       {
         type: 'context',
-        text: 'Share cloud, AWS, and engineering knowledge through technical writing.',
+        text: 'Publish blogs on Machine Learning and Cloud, and pass four Microsoft Azure certification exams.',
       },
     ],
-    stack: ['Azure', 'Community', 'Automation', 'Technical writing'],
+    stack: ['Azure', 'Mentoring', 'Community', 'Technical writing'],
     evidence: {
       label: 'Read the Microsoft feature',
       url: 'https://techcommunity.microsoft.com/blog/studentdeveloperblog/meet-a-recent-microsoft-learn-student-ambassador-graduate-sabyasachi-seal/4356112',
+    },
+  },
+  {
+    id: 'aws-community',
+    date: 'AUG 2022 — PRESENT',
+    title: 'Share what works in the cloud.',
+    branch: 'volunteer/aws',
+    lane: 'community',
+    summary: 'Community Builder · Amazon Web Services (AWS)',
+    role: 'Volunteering in education by making AWS development knowledge accessible through technical writing.',
+    stops: ['AWS articles', 'Builder community'],
+    changes: [
+      {
+        type: 'add',
+        text: 'Publish articles and blogs about using AWS tools for development.',
+      },
+      {
+        type: 'context',
+        text: 'Share practical cloud experience with the AWS Community Builder network.',
+      },
+    ],
+    stack: ['AWS', 'Cloud', 'Technical writing'],
+    evidence: {
+      label: 'View AWS Builder profile',
+      url: 'https://builder.aws.com/community/@seal',
+    },
+  },
+  {
+    id: 'gdsc',
+    date: 'AUG 2022 — JUL 2024',
+    title: 'Bring DevOps to the campus.',
+    branch: 'volunteer/gdsc',
+    lane: 'community',
+    summary: 'DevOps Team Lead · GDSC Techno Main Salt Lake',
+    role: 'Volunteering in education through hands-on Cloud and DevOps sessions and the Google Cloud Career Practitioner campaign.',
+    stops: ['75+ students', 'Cloud sessions', 'GCCP facilitator'],
+    changes: [
+      {
+        type: 'add',
+        text: 'Host sessions for more than 75 students on Cloud computing and DevOps.',
+      },
+      {
+        type: 'add',
+        text: 'Facilitate the Google Cloud Career Practitioner Campaign.',
+      },
+      {
+        type: 'context',
+        text: 'Lead the DevOps team and help students turn cloud learning into completed challenges.',
+      },
+    ],
+    stack: ['DevOps', 'Google Cloud', 'Facilitation'],
+    evidence: {
+      label: 'View volunteering source',
+      url: 'https://in.linkedin.com/in/sabyasachi-seal-4461711bb',
+    },
+  },
+  {
+    id: 'samarth',
+    date: 'JUN 2020 — DEC 2023',
+    title: 'Use technology to widen access.',
+    branch: 'volunteer/samarth',
+    lane: 'community',
+    summary:
+      'Technical Co-Head · Samarth TMSL · Civil rights and social action',
+    role: 'Supporting the Civil Services Club with a student-built web presence and open-source learning.',
+    stops: ['Club website', 'Open source', 'Site maintenance'],
+    changes: [
+      {
+        type: 'add',
+        text: 'Lead the team building the Civil Services Club website.',
+      },
+      {
+        type: 'add',
+        text: 'Host sessions on open-source contributions.',
+      },
+      {
+        type: 'context',
+        text: 'Maintain the Samarth TMSL website for the club community.',
+      },
+    ],
+    stack: ['Web development', 'Open source', 'Leadership'],
+    evidence: {
+      label: 'Visit Samarth TMSL',
+      url: 'https://samarthtmsl.in/',
+    },
+  },
+  {
+    id: 'cse-united',
+    date: 'OCT 2022 — NOV 2022',
+    title: 'Help the department fest happen.',
+    branch: 'volunteer/cse-united',
+    lane: 'community',
+    summary: 'Tech Team Member · CSE UNITED',
+    role: 'Volunteering with the student technology team for the departmental fest.',
+    stops: ['Departmental fest'],
+    changes: [
+      {
+        type: 'add',
+        text: 'Contribute to the planning and technology behind the CSE UNITED departmental fest.',
+      },
+    ],
+    stack: ['Teamwork', 'Events', 'Technology'],
+    evidence: {
+      label: 'View volunteering source',
+      url: 'https://in.linkedin.com/in/sabyasachi-seal-4461711bb',
+    },
+  },
+  {
+    id: 'girlscript',
+    date: 'MAR 2022 — MAY 2022',
+    title: 'Learn by contributing in the open.',
+    branch: 'volunteer/girlscript',
+    lane: 'community',
+    summary: 'Contributor · GirlScript Summer of Code',
+    role: 'Volunteering in education through open-source contributions to community learning projects.',
+    stops: ['Open-source PRs'],
+    changes: [
+      {
+        type: 'add',
+        text: 'Contribute pull requests to open-source learning projects including QuickLearn, BigB E-learn, CodingEasy, and Python Assistant.',
+      },
+    ],
+    stack: ['Open source', 'GitHub', 'Collaboration'],
+    evidence: {
+      label: 'View an open-source contribution',
+      url: 'https://github.com/DSC-JSS-NOIDA/QuickLearn/pull/295',
     },
   },
   {
@@ -118,6 +262,7 @@ const milestones: Milestone[] = [
     lane: 'root',
     summary: 'B.Tech, Computer Science · Techno Main Salt Lake · Kolkata',
     role: 'The foundation for the systems, cloud, and community work that followed.',
+    stops: ['Computer science', 'Cloud + ML', 'Public projects'],
     changes: [
       { type: 'context', text: 'Study computer science and engineering.' },
       {
@@ -271,7 +416,13 @@ export const CareerTerminal: React.FC = () => {
   const laneX = (lane: Milestone['lane']) =>
     laneStart +
     (lane === 'main' ? 0 : lane === 'community' ? laneGap * 2 : laneGap)
-  const railWidth = laneX('community') + (compact ? 12 : 16)
+  const maxLabelLength = milestones.reduce(
+    (max, milestone) =>
+      Math.max(max, ...milestone.stops.map((label) => label.length)),
+    0
+  )
+  const labelColumn = maxLabelLength * (compact ? 5 : 6.2) + 20
+  const railWidth = laneX('community') + labelColumn + (compact ? 12 : 16)
   const laneColor: Record<Milestone['lane'], string> = {
     main: 'var(--lane-main)',
     backend: 'var(--lane-backend)',
@@ -299,23 +450,37 @@ export const CareerTerminal: React.FC = () => {
     }`
   }
 
-  // Every change inside a milestone is a stop on that milestone's lane.
+  // Every change inside a milestone is a labelled stop on its lane.
   const stops = milestones.flatMap((milestone, index) => {
     const box = boxes[milestone.id]
     if (!box) return []
     const start = box.y + 26
     const end = Math.max(start + 12, cardBottom(milestone) - 12)
     const step =
-      milestone.changes.length > 1
-        ? (end - start) / (milestone.changes.length - 1)
+      milestone.stops.length > 1
+        ? (end - start) / (milestone.stops.length - 1)
         : 0
-    return milestone.changes.map((_, stopIndex) => ({
+    return milestone.stops.map((label, stopIndex) => ({
       key: `${milestone.id}-${stopIndex}`,
+      label,
       x: laneX(milestone.lane),
       y: start + step * stopIndex,
       color: laneColor[milestone.lane],
       reached: index <= currentIndex,
     }))
+  })
+
+  // Consecutive roles on one lane share a single branch, not crossing loops.
+  const laneRuns = stations.flatMap((station, index) => {
+    if (station.milestone.lane === 'main') return []
+    const previous = stations[index - 1]
+    if (previous?.milestone.lane === station.milestone.lane) return []
+    const run = [station]
+    for (let next = index + 1; next < stations.length; next++) {
+      if (stations[next].milestone.lane !== station.milestone.lane) break
+      run.push(stations[next])
+    }
+    return [run]
   })
 
   return (
@@ -413,32 +578,39 @@ export const CareerTerminal: React.FC = () => {
                 y2={lastBottom + 26}
                 className={styles.metroMain}
               />
-              {stations
-                .filter((station) => station.milestone.lane !== 'main')
-                .map((station) => (
-                  <path
-                    key={`branch-${station.milestone.id}`}
-                    d={branchPath(
-                      station.x,
-                      cardTop(station.milestone),
-                      cardBottom(station.milestone)
-                    )}
-                    className={styles.metroBranch}
-                    style={{
-                      stroke: laneColor[station.milestone.lane],
-                    }}
-                  />
-                ))}
-              {stops.map((stop) => (
-                <circle
-                  key={stop.key}
-                  cx={stop.x}
-                  cy={stop.y}
-                  r={stop.reached ? 3 : 2.5}
-                  fill="var(--station-fill)"
-                  stroke={stop.color}
-                  strokeWidth={stop.reached ? 3 : 2}
+              {laneRuns.map((run) => (
+                <path
+                  key={`branch-${run[0].milestone.id}`}
+                  d={branchPath(
+                    run[0].x,
+                    cardTop(run[0].milestone),
+                    cardBottom(run[run.length - 1].milestone)
+                  )}
+                  className={styles.metroBranch}
+                  style={{
+                    stroke: laneColor[run[0].milestone.lane],
+                  }}
                 />
+              ))}
+              {stops.map((stop) => (
+                <g key={stop.key}>
+                  <circle
+                    cx={stop.x}
+                    cy={stop.y}
+                    r={stop.reached ? 3 : 2.5}
+                    fill="var(--station-fill)"
+                    stroke={stop.color}
+                    strokeWidth={stop.reached ? 3 : 2}
+                  />
+                  <text
+                    x={laneX('community') + 12}
+                    y={stop.y}
+                    className={styles.stopLabel}
+                    dominantBaseline="middle"
+                  >
+                    {stop.label}
+                  </text>
+                </g>
               ))}
               {!reducedMotion && (
                 <g
