@@ -67,6 +67,7 @@
   margin-bottom: 19px;
 
   button {
+    min-height: 32px;
     padding: 7px 12px;
     border: 1px solid transparent;
     border-radius: 999px;
@@ -97,7 +98,8 @@
 
 .graphPanel {
   min-width: 0;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   border: 1px solid transparent;
   border-radius: 18px;
   background: radial-gradient(circle at 50% 50%, #203e652b, transparent 60%),
@@ -106,10 +108,13 @@
 }
 
 .graph {
-  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  align-content: start;
+  gap: 10px;
   width: 100%;
-  height: 600px;
-  overflow: hidden;
+  min-height: 600px;
+  padding: 18px;
   background-image: radial-gradient(#8ab4f81c 0.6px, transparent 0.6px);
   background-size: 24px 24px;
 }
@@ -144,8 +149,16 @@
 .connectedEdge {
   stroke: #a6c5ff;
   stroke-width: 0.55;
+  stroke-dasharray: 3 9;
   vector-effect: non-scaling-stroke;
   filter: drop-shadow(0 0 3px #8ab4f8);
+  animation: signalFlow 1.8s linear infinite;
+}
+
+@keyframes signalFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
 }
 
 .centerNode {
@@ -182,21 +195,20 @@
 
 .node {
   --node-color: #8ab4f8;
-  position: absolute;
+  position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  width: 104px;
-  min-height: 70px;
+  width: 100%;
+  min-height: 88px;
   padding: 8px 6px;
   border: 1px solid color-mix(in srgb, var(--node-color) 55%, #334763);
   border-radius: 11px;
   background: #172338;
   box-shadow: 0 5px 13px #00000020;
-  transform: translate(-50%, -50%);
   transition: border-color 200ms ease, box-shadow 200ms ease, opacity 200ms ease,
     background 200ms ease;
 
@@ -231,7 +243,7 @@
 .nodeType {
   max-width: 100%;
   overflow: hidden;
-  color: var(--node-color);
+  color: color-mix(in srgb, var(--node-color) 45%, #e0e9fa);
   font-size: 7px;
   line-height: 1.3;
   text-overflow: ellipsis;
@@ -527,7 +539,7 @@
     position: static;
   }
   .graph {
-    height: 560px;
+    min-height: 560px;
   }
 }
 
@@ -542,11 +554,13 @@
     margin-left: 51px;
   }
   .graph {
-    height: 570px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 640px;
+    padding: 12px;
   }
   .node {
-    width: 77px;
-    min-height: 63px;
+    width: 100%;
+    min-height: 80px;
     padding: 6px 4px;
   }
   .nodeName {
@@ -577,5 +591,9 @@
 @media (prefers-reduced-motion: reduce) {
   .node {
     transition: none;
+  }
+
+  .connectedEdge {
+    animation: none;
   }
 }

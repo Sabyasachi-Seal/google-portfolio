@@ -192,7 +192,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
     controls.target.set(0, 0, 0)
     const reset = () => {
       const distance =
-        mount.clientWidth < 480 ? 22 : mount.clientWidth < 800 ? 23 : 21
+        mount.clientWidth < 480 ? 31 : mount.clientWidth < 800 ? 31 : 28
       camera.position.set(0, 8.5, distance)
       controls.target.set(0, 0, 0)
       controls.update()
@@ -282,7 +282,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
         2.6,
         0.65
       )
-      placeOrbit(byCategory('Projects'), 9.2, 4.4, 1.35)
+      placeOrbit(byCategory('Projects'), 11.4, 5.4, 1.35)
     } else {
       placeOrbit(
         visibleNodes.filter((node) => node.id !== 'agentic-ai'),
@@ -375,8 +375,8 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
     )
     scene.add(stars)
 
-    // Relationship traffic uses the existing edge curves, not a second graph.
-    const traffic = edgeObjects.map((line, index) => {
+    // Signals travel between skill nodes; two phases make the network feel alive.
+    const traffic = edgeObjects.flatMap((line, index) => {
       const geometry = line.geometry as THREE.BufferGeometry
       const positions = geometry.getAttribute('position')
       const curve = new THREE.CatmullRomCurve3(
@@ -384,12 +384,27 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
           new THREE.Vector3().fromBufferAttribute(positions, point)
         )
       )
-      const marker = new THREE.Mesh(
-        new THREE.SphereGeometry(0.075, 8, 6),
-        new THREE.MeshBasicMaterial({ color: '#b9d8ff' })
-      )
-      graph.add(marker)
-      return { marker, curve, offset: index / Math.max(1, edgeObjects.length) }
+      const edge = line.userData.edge as SkillEdge
+      const source = graphNodes.find((node) => node.id === edge.from)
+      const color = source?.color ?? '#8ab4f8'
+      return [0, 0.5].map((phase) => {
+        const marker = new THREE.Mesh(
+          new THREE.SphereGeometry(0.065, 8, 6),
+          new THREE.MeshBasicMaterial({
+            color,
+            transparent: true,
+            opacity: phase ? 0.55 : 0.95,
+          })
+        )
+        graph.add(marker)
+        return {
+          marker,
+          curve,
+          color,
+          edge,
+          offset: (index * 0.173 + phase) % 1,
+        }
+      })
     })
     const terrain = new THREE.GridHelper(30, 24, '#365781', '#1d3452')
     const terrainMaterial = terrain.material as THREE.Material
@@ -560,22 +575,39 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
           ? 0.9
           : focusRef.current || hoveredRef.current
           ? 0.08
-          : 0.3
+          : 0.42
       })
       traffic.forEach((item, index) => {
         const material = item.marker.material as THREE.MeshBasicMaterial
-        const lit = connectedEdges.has(edgeObjects[index])
-        material.color.set(lit ? '#ffffff' : '#83b6f4')
-        item.marker.scale.setScalar(lit ? 1.7 : 1)
+        const lit = connectedEdges.has(edgeObjects[Math.floor(index / 2)])
+        material.color.set(lit ? '#ffffff' : item.color)
+        item.marker.scale.setScalar(lit ? 1.8 : 1)
       })
       graphNodes.forEach((node) => {
         const isActive = node.id === active.id
         const related = connected.has(node.id)
         node.mesh.scale.setScalar(isActive ? 1.22 : 1)
         const material = node.core.material as THREE.MeshStandardMaterial
-        material.emissiveIntensity = isActive ? 1.05 : related ? 0.45 : 0.1
+        const neuralPulse = motionAllowedRef.current
+          ? traffic.reduce((energy, signal, signalIndex) => {
+              if (signal.edge.to !== node.id && signal.edge.from !== node.id)
+                return energy
+              const progress =
+                (trafficTime * (0.1 + (signalIndex % 3) * 0.025) +
+                  signal.offset) %
+                1
+              const distance =
+                signal.edge.to === node.id ? 1 - progress : progress
+              return Math.max(energy, Math.max(0, 1 - distance * 14) * 0.9)
+            }, 0)
+          : 0
+        material.emissiveIntensity = isActive
+          ? 1.05
+          : related
+          ? 0.45 + neuralPulse
+          : 0.12 + neuralPulse
         material.transparent = true
-        material.opacity = related ? 1 : hoveredRef.current ? 0.16 : 0.65
+        material.opacity = related ? 1 : hoveredRef.current ? 0.16 : 0.88
         const haloMaterial = node.halo.material as THREE.MeshBasicMaterial
         haloMaterial.opacity = isActive ? 0.3 : related ? 0.07 : 0.01
         const labelMaterial = node.label.material as THREE.SpriteMaterial
@@ -585,7 +617,7 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
           ? 0.35
           : hoveredRef.current
           ? 0.025
-          : 0.35
+          : 0.08
       })
     }
     const previewNode = (node: SkillNode | null) => {
@@ -756,8 +788,8 @@ const SkillGraph3D: React.FC<SkillGraph3DProps> = ({
     <div className={styles.wrapper}>
       <div className={styles.canvasHeader}>
         <div>
-          <span>THREE-DIMENSIONAL STACK</span>
-          <h2>Turn the system. Follow the connections.</h2>
+          <span>THE CONNECTED NEURAL STACK</span>
+          <h2>Follow a thought through the network.</h2>
         </div>
         <span className={styles.liveBadge}>
           <span /> {reducedMotion ? 'STILL' : spinning ? 'SPINNING' : 'PAUSED'}

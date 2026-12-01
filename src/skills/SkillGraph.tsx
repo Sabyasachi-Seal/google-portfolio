@@ -32,67 +32,12 @@ export const SkillGraph: React.FC = () => {
       ]),
     [selectedId]
   )
-  const positions = useMemo(() => {
-    const visible = graphNodes.filter(
-      (node) => category === 'All' || node.category === category
-    )
-    const positions = new Map<string, SkillNode & { x: number; y: number }>()
-    const placeOrbit = (
-      nodes: SkillNode[],
-      radiusX: number,
-      radiusY: number
-    ) => {
-      nodes.forEach((node, index) => {
-        const angle = (index / nodes.length) * Math.PI * 2 - Math.PI / 2
-        positions.set(node.id, {
-          ...node,
-          x: 50 + Math.cos(angle) * radiusX,
-          y: 50 + Math.sin(angle) * radiusY,
-        })
-      })
-    }
-
-    if (category === 'All') {
-      placeOrbit(
-        visible.filter(
-          (node) => node.category === 'AI & Agents' && node.id !== 'agentic-ai'
-        ),
-        20,
-        18
-      )
-      placeOrbit(
-        visible.filter((node) =>
-          ['Languages', 'Cloud & DevOps', 'Data & Backend'].includes(
-            node.category
-          )
-        ),
-        33,
-        31
-      )
-      placeOrbit(
-        visible.filter((node) => node.category === 'Projects'),
-        44,
-        43
-      )
-    } else if (category === 'AI & Agents') {
-      placeOrbit(
-        visible.filter((node) => node.id !== 'agentic-ai'),
-        27,
-        27
-      )
-    } else {
-      placeOrbit(visible, 33, 32)
-    }
-
-    if (visible.some((node) => node.id === 'agentic-ai')) {
-      const agent = graphNodes.find((node) => node.id === 'agentic-ai')!
-      positions.set(agent.id, { ...agent, x: 50, y: 50 })
-    }
-    return positions
-  }, [category])
-  const visibleNodes = Array.from(positions.values())
-  const links = graphEdges.filter(
-    (edge) => positions.has(edge.from) && positions.has(edge.to)
+  const visibleNodes = useMemo(
+    () =>
+      graphNodes.filter(
+        (node) => category === 'All' || node.category === category
+      ),
+    [category]
   )
 
   const select = useCallback((node: SkillNode) => {
@@ -186,39 +131,10 @@ export const SkillGraph: React.FC = () => {
             aria-label="Interactive technology relationship graph"
           >
             <div
-              className={`${styles.graph} ${zoomed ? styles.zoomedGraph : ''}`}
+              className={styles.graph}
               role="group"
               aria-label={`${visibleNodes.length} technologies shown`}
             >
-              <svg
-                className={styles.edges}
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                {links.map((edge) => {
-                  const start = positions.get(edge.from)!
-                  const end = positions.get(edge.to)!
-                  const connected =
-                    (focus || zoomed) &&
-                    (edge.from === selectedId || edge.to === selectedId)
-                  return (
-                    <path
-                      key={`${edge.from}-${edge.to}`}
-                      d={`M ${start.x} ${start.y} L ${end.x} ${end.y}`}
-                      className={connected ? styles.connectedEdge : styles.edge}
-                    />
-                  )
-                })}
-              </svg>
-              <div className={styles.centerNode} aria-hidden="true">
-                <span>SS</span>
-                <small>
-                  BUILD
-                  <br />
-                  CONTEXT
-                </small>
-              </div>
               {visibleNodes.map((node) => {
                 const isSelected = node.id === selectedId
                 const related = neighbors.has(node.id)
@@ -235,11 +151,7 @@ export const SkillGraph: React.FC = () => {
                         : ''
                     }`}
                     style={
-                      {
-                        left: `${node.x}%`,
-                        top: `${node.y}%`,
-                        '--node-color': node.color,
-                      } as React.CSSProperties
+                      { '--node-color': node.color } as React.CSSProperties
                     }
                     key={node.id}
                     onClick={() => select(node)}
@@ -297,8 +209,7 @@ export const SkillGraph: React.FC = () => {
                   .filter(
                     (edge) =>
                       (edge.from === selectedId || edge.to === selectedId) &&
-                      positions.has(edge.from) &&
-                      positions.has(edge.to)
+                      visibleNodes.some((item) => item.id === selectedId)
                   )
                   .map((edge) => {
                     const id = edge.from === selectedId ? edge.to : edge.from
