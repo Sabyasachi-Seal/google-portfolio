@@ -417,7 +417,7 @@ export const CareerTerminal: React.FC = () => {
   }, [])
 
   const compact = graphSize.width > 1 && graphSize.width < 560
-  const laneGap = compact ? 11 : 22
+  const laneGap = compact ? 14 : 26
   const laneStart = compact ? 13 : 18
   const laneOrder: Milestone['lane'][] = [
     'main',
@@ -458,7 +458,7 @@ export const CareerTerminal: React.FC = () => {
   const firstY = stations[0]?.y ?? 0
   const lastY = stations[stations.length - 1]?.y ?? 0
 
-  // Each lane run joins its stations with vertical curves, never card outlines.
+  // Straight vertical tracks; short 45° joins happen only between lane runs.
   const laneRuns = stations.flatMap((station, index) => {
     if (station.milestone.lane === 'main') return []
     const previous = stations[index - 1]
@@ -475,22 +475,19 @@ export const CareerTerminal: React.FC = () => {
     const last = run[run.length - 1]
     const previousRun = laneRuns[index - 1]
     const fromX = previousRun ? previousRun[0].x : mainX
-    const fromY = previousRun
-      ? previousRun[previousRun.length - 1].y
-      : first.y - 48
-    const fromMid = (fromY + first.y) / 2
-    let d = `M ${fromX} ${fromY} C ${fromX} ${fromMid}, ${first.x} ${fromMid}, ${first.x} ${first.y}`
-    run.slice(1).forEach((station, stationIndex) => {
-      const previous = run[stationIndex]
-      const middle = (previous.y + station.y) / 2
-      d += ` L ${previous.x} ${previous.y} C ${previous.x} ${middle}, ${station.x} ${middle}, ${station.x} ${station.y}`
-    })
-    if (index === laneRuns.length - 1) {
-      d += ` L ${last.x} ${cardBottom(last.milestone) - 6}`
-    }
+    const nextRun = laneRuns[index + 1]
+    const dx = Math.abs(first.x - fromX)
+    const top = cardTop(first.milestone)
+    const bottom = cardBottom(last.milestone)
+    const joinY = previousRun
+      ? (cardBottom(previousRun[previousRun.length - 1].milestone) + top) / 2
+      : top - dx
+    const endY = nextRun
+      ? (bottom + cardTop(nextRun[0].milestone)) / 2
+      : bottom - 10
     return {
       key: first.milestone.id,
-      d,
+      d: `M ${fromX} ${joinY} L ${first.x} ${joinY + dx} L ${first.x} ${endY}`,
       color: laneColor[first.milestone.lane],
     }
   })
@@ -678,7 +675,13 @@ export const CareerTerminal: React.FC = () => {
                     <circle
                       cx={station.x}
                       cy={station.y}
-                      r={active ? 8 : 6}
+                      r={active ? 9 : 7}
+                      className={styles.stationHalo}
+                    />
+                    <circle
+                      cx={station.x}
+                      cy={station.y}
+                      r={active ? 7 : 5}
                       fill={reached ? color : 'var(--station-fill)'}
                       stroke={color}
                       strokeWidth={3}

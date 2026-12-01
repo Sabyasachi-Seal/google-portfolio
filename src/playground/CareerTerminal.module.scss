@@ -215,15 +215,21 @@
 
 .metroMain {
   stroke: var(--lane-main);
-  stroke-width: 3.5;
+  stroke-width: 5;
   stroke-linecap: round;
 }
 
 .metroBranch {
   fill: none;
-  stroke-width: 3.5;
+  stroke-width: 5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.stationHalo {
+  fill: var(--station-fill);
+  stroke: var(--station-fill);
+  stroke-width: 5;
 }
 
 .train {
