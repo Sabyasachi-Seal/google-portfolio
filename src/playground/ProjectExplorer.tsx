@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { PlaygroundIcon } from './Icons'
 import { PlaygroundLayout } from './PlaygroundLayout'
 import { projectCategories, projects } from './content'
@@ -9,6 +9,9 @@ export const ProjectExplorer: React.FC = () => {
   const [category, setCategory] =
     useState<(typeof projectCategories)[number]>('All')
   const [selectedId, setSelectedId] = useState(projects[0].id)
+  const [rail, setRail] = useState({ width: 1, height: 1, ys: [] as number[] })
+  const listRef = useRef<HTMLDivElement>(null)
+  const rowRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const filteredProjects = useMemo(
     () =>
       projects.filter(
@@ -18,6 +21,31 @@ export const ProjectExplorer: React.FC = () => {
   )
   const selected =
     projects.find((project) => project.id === selectedId) ?? filteredProjects[0]
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const list = listRef.current
+      if (!list) return
+      const rect = list.getBoundingClientRect()
+      const connected = window.innerWidth > 950 || window.innerWidth <= 560
+      setRail({
+        width: connected ? 48 : 0,
+        height: rect.height,
+        ys: filteredProjects.map((project) => {
+          const row = rowRefs.current[project.id]
+          return row ? row.getBoundingClientRect().top - rect.top + 30.5 : 0
+        }),
+      })
+    }
+    const observer = new ResizeObserver(measure)
+    if (listRef.current) observer.observe(listRef.current)
+    Object.values(rowRefs.current).forEach(
+      (row) => row && observer.observe(row)
+    )
+    document.fonts?.ready.then(measure).catch(() => undefined)
+    measure()
+    return () => observer.disconnect()
+  }, [filteredProjects])
 
   const selectCategory = (value: (typeof projectCategories)[number]) => {
     setCategory(value)
@@ -36,6 +64,15 @@ export const ProjectExplorer: React.FC = () => {
       filteredProjects.length
     setSelectedId(filteredProjects[nextIndex].id)
   }
+
+  const stations = filteredProjects.map((project, index) => ({
+    project,
+    color:
+      project.accent === '#202124' ? 'var(--project-neutral)' : project.accent,
+    x: index % 2 === 0 ? 12 : 32,
+    y: rail.ys[index] ?? 0,
+  }))
+  const graphReady = rail.ys.length === filteredProjects.length
 
   return (
     <PlaygroundLayout
@@ -68,7 +105,67 @@ export const ProjectExplorer: React.FC = () => {
             <span>{filteredProjects.length} selected results</span>
             <span>Click a project to inspect it</span>
           </div>
-          <div className={styles.listScroll}>
+          <div
+            className={styles.listScroll}
+            ref={listRef}
+            style={
+              { '--project-rail-w': `${rail.width}px` } as React.CSSProperties
+            }
+          >
+            {rail.width > 0 && graphReady && (
+              <svg
+                className={styles.commitGraph}
+                viewBox={`0 0 ${rail.width} ${rail.height}`}
+                aria-hidden="true"
+              >
+                {stations.slice(0, -1).map((station, index) => {
+                  const next = stations[index + 1]
+                  const gap = next.y - station.y
+                  const bend = Math.min(20, gap / 2)
+                  return (
+                    <path
+                      key={station.project.id}
+                      d={`M ${station.x} ${station.y} L ${station.x} ${
+                        next.y - bend
+                      } L ${next.x} ${next.y}`}
+                      className={styles.projectTrack}
+                      style={{ stroke: station.color }}
+                    />
+                  )
+                })}
+                {stations.map((station) => {
+                  const active = selected.id === station.project.id
+                  const color = station.color
+                  return (
+                    <g key={station.project.id}>
+                      {active && (
+                        <circle
+                          cx={station.x}
+                          cy={station.y}
+                          r={14}
+                          fill={color}
+                          opacity={0.14}
+                        />
+                      )}
+                      <circle
+                        cx={station.x}
+                        cy={station.y}
+                        r={active ? 9 : 7}
+                        className={styles.stationHalo}
+                      />
+                      <circle
+                        cx={station.x}
+                        cy={station.y}
+                        r={active ? 7 : 5}
+                        fill={active ? color : 'var(--station-fill)'}
+                        stroke={color}
+                        strokeWidth={3}
+                      />
+                    </g>
+                  )
+                })}
+              </svg>
+            )}
             {filteredProjects.map((project) => (
               <button
                 type="button"
@@ -78,6 +175,9 @@ export const ProjectExplorer: React.FC = () => {
                 onClick={() => setSelectedId(project.id)}
                 aria-pressed={selected.id === project.id}
                 key={project.id}
+                ref={(node) => {
+                  rowRefs.current[project.id] = node
+                }}
               >
                 <span className={styles.projectIndex}>{project.index}</span>
                 <span className={styles.rowContent}>

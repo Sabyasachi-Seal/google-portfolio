@@ -60,24 +60,56 @@
 }
 
 .listScroll {
+  --project-neutral: #202124;
+  --station-fill: #fff;
+
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 9px;
 }
 
+:global(.theme-dark) .listScroll {
+  --project-neutral: #9aa0a6;
+  --station-fill: #171717;
+}
+
+.commitGraph {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: var(--project-rail-w, 48px);
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.projectTrack {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stationHalo {
+  fill: var(--station-fill);
+  stroke: var(--station-fill);
+  stroke-width: 5;
+}
+
 .projectRow {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  width: 100%;
+  width: calc(100% - var(--project-rail-w, 0px));
+  margin-left: var(--project-rail-w, 0px);
   padding: 18px 15px;
   border: 1px solid transparent;
   border-radius: 13px;
   text-align: left;
-  transition: border-color 180ms ease, background 180ms ease,
-    transform 180ms ease;
+  transition: border-color 180ms ease, background 180ms ease;
 
   @include themed-styles {
     color: themed-color(text-body);
@@ -90,48 +122,11 @@
       background: themed-color(background-contrast);
     }
   }
-
-  &:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    top: 30px;
-    bottom: -40px;
-    left: -1px;
-    width: 2px;
-    background: #1a73e8;
-  }
 }
 
 .selectedRow {
   @include themed-styles {
     background: themed-color(background-contrast);
-  }
-}
-
-// Station node on the card edge, matching the Journey graph markers.
-.projectRow::before {
-  content: '';
-  position: absolute;
-  top: 25px;
-  left: -6px;
-  width: 11px;
-  height: 11px;
-  border: 2px solid transparent;
-  border-radius: 50%;
-  transition: transform 180ms ease;
-
-  @include themed-styles {
-    background: themed-color(background);
-    border-color: themed-color(secondary-accent);
-  }
-}
-
-.selectedRow::before {
-  transform: scale(1.25);
-
-  @include themed-styles {
-    background: themed-color(secondary-accent);
   }
 }
 
@@ -462,8 +457,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .projectRow::after {
-    display: none;
+  .projectRow {
+    width: 100%;
+    margin-left: 0;
   }
 
   .projectSummary {
@@ -476,8 +472,9 @@
     grid-template-columns: 1fr;
   }
 
-  .projectRow:not(:last-child)::after {
-    display: block;
+  .projectRow {
+    width: calc(100% - var(--project-rail-w, 0px));
+    margin-left: var(--project-rail-w, 0px);
   }
 
   .listHeader span:last-child {
@@ -495,7 +492,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .projectRow,
-  .projectRow::before,
   .card {
     transition: none;
   }
