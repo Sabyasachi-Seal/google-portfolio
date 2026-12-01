@@ -116,6 +116,8 @@
   --lane-main: #1a73e8;
   --lane-backend: #188038;
   --lane-community: #b06000;
+  --lane-cloud-community: #007b83;
+  --lane-open-community: #c5221f;
   --lane-root: #9334e6;
   --station-fill: #ffffff;
 
@@ -130,6 +132,8 @@
   --lane-main: #8ab4f8;
   --lane-backend: #81c995;
   --lane-community: #fdd663;
+  --lane-cloud-community: #78d9ec;
+  --lane-open-community: #f28b82;
   --lane-root: #d7aefb;
   --station-fill: #171717;
 }
@@ -155,8 +159,9 @@
 }
 
 .graphLegend {
+  flex-wrap: wrap;
   justify-content: flex-start;
-  gap: 14px;
+  gap: 7px 14px;
   margin-bottom: 1px;
 
   span {
@@ -184,6 +189,14 @@
 
 .legendCommunity {
   color: var(--lane-community);
+}
+
+.legendCloudCommunity {
+  color: var(--lane-cloud-community);
+}
+
+.legendOpenCommunity {
+  color: var(--lane-open-community);
 }
 
 .legendRoot {

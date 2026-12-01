@@ -8,7 +8,13 @@ interface Milestone {
   date: string
   title: string
   branch: string
-  lane: 'main' | 'backend' | 'community' | 'root'
+  lane:
+    | 'main'
+    | 'backend'
+    | 'community'
+    | 'cloud-community'
+    | 'open-community'
+    | 'root'
   summary: string
   role: string
   stops: string[]
@@ -133,7 +139,7 @@ const milestones: Milestone[] = [
     date: 'AUG 2022 — PRESENT',
     title: 'Share what works in the cloud.',
     branch: 'volunteer/aws',
-    lane: 'community',
+    lane: 'cloud-community',
     summary: 'Community Builder · Amazon Web Services (AWS)',
     role: 'Volunteering in education by making AWS development knowledge accessible through technical writing.',
     stops: ['AWS articles', 'Builder community'],
@@ -158,7 +164,7 @@ const milestones: Milestone[] = [
     date: 'AUG 2022 — JUL 2024',
     title: 'Bring DevOps to the campus.',
     branch: 'volunteer/gdsc',
-    lane: 'community',
+    lane: 'cloud-community',
     summary: 'DevOps Team Lead · GDSC Techno Main Salt Lake',
     role: 'Volunteering in education through hands-on Cloud and DevOps sessions and the Google Cloud Career Practitioner campaign.',
     stops: ['75+ students', 'Cloud sessions', 'GCCP facilitator'],
@@ -187,7 +193,7 @@ const milestones: Milestone[] = [
     date: 'JUN 2020 — DEC 2023',
     title: 'Use technology to widen access.',
     branch: 'volunteer/samarth',
-    lane: 'community',
+    lane: 'open-community',
     summary:
       'Technical Co-Head · Samarth TMSL · Civil rights and social action',
     role: 'Supporting the Civil Services Club with a student-built web presence and open-source learning.',
@@ -217,7 +223,7 @@ const milestones: Milestone[] = [
     date: 'OCT 2022 — NOV 2022',
     title: 'Help the department fest happen.',
     branch: 'volunteer/cse-united',
-    lane: 'community',
+    lane: 'open-community',
     summary: 'Tech Team Member · CSE UNITED',
     role: 'Volunteering with the student technology team for the departmental fest.',
     stops: ['Departmental fest'],
@@ -238,7 +244,7 @@ const milestones: Milestone[] = [
     date: 'MAR 2022 — MAY 2022',
     title: 'Learn by contributing in the open.',
     branch: 'volunteer/girlscript',
-    lane: 'community',
+    lane: 'open-community',
     summary: 'Contributor · GirlScript Summer of Code',
     role: 'Volunteering in education through open-source contributions to community learning projects.',
     stops: ['Open-source PRs'],
@@ -411,22 +417,32 @@ export const CareerTerminal: React.FC = () => {
   }, [])
 
   const compact = graphSize.width > 1 && graphSize.width < 560
-  const laneGap = compact ? 14 : 22
+  const laneGap = compact ? 11 : 22
   const laneStart = compact ? 13 : 18
+  const laneOrder: Milestone['lane'][] = [
+    'main',
+    'backend',
+    'community',
+    'cloud-community',
+    'open-community',
+    'root',
+  ]
   const laneX = (lane: Milestone['lane']) =>
-    laneStart +
-    (lane === 'main' ? 0 : lane === 'community' ? laneGap * 2 : laneGap)
+    laneStart + laneOrder.indexOf(lane) * laneGap
+  const lastLaneX = laneX('root')
   const maxLabelLength = milestones.reduce(
     (max, milestone) =>
       Math.max(max, ...milestone.stops.map((label) => label.length)),
     0
   )
   const labelColumn = maxLabelLength * (compact ? 5 : 6.2) + 20
-  const railWidth = laneX('community') + labelColumn + (compact ? 12 : 16)
+  const railWidth = lastLaneX + labelColumn + (compact ? 12 : 16)
   const laneColor: Record<Milestone['lane'], string> = {
     main: 'var(--lane-main)',
     backend: 'var(--lane-backend)',
     community: 'var(--lane-community)',
+    'cloud-community': 'var(--lane-cloud-community)',
+    'open-community': 'var(--lane-open-community)',
     root: 'var(--lane-root)',
   }
   const measured = milestones.every((milestone) => boxes[milestone.id])
@@ -440,15 +456,45 @@ export const CareerTerminal: React.FC = () => {
   const cardBottom = (milestone: Milestone) =>
     cardTop(milestone) + (boxes[milestone.id]?.height ?? 0)
   const firstTop = cardTop(milestones[0])
-  const lastBottom = cardBottom(milestones[milestones.length - 1])
+  const lastBottom =
+    cardBottom(milestones[milestones.length - 1]) + laneX('root') - mainX
 
-  // A branch leaves main at 45°, runs the card's full height, and merges back.
-  const branchPath = (x: number, top: number, bottom: number) => {
-    const dx = Math.abs(x - mainX)
-    return `M ${mainX} ${top - dx} L ${x} ${top} L ${x} ${bottom} L ${mainX} ${
-      bottom + dx
-    }`
-  }
+  // Each coloured run forks once, spans its roles, then merges into the next
+  // neighbouring community lane. This avoids long diagonals back to main.
+  const laneRuns = stations.flatMap((station, index) => {
+    if (station.milestone.lane === 'main') return []
+    const previous = stations[index - 1]
+    if (previous?.milestone.lane === station.milestone.lane) return []
+    const run = [station]
+    for (let next = index + 1; next < stations.length; next++) {
+      if (stations[next].milestone.lane !== station.milestone.lane) break
+      run.push(stations[next])
+    }
+    return [run]
+  })
+  const branchPaths = laneRuns.map((run, index) => {
+    const first = run[0]
+    const last = run[run.length - 1]
+    const nextRun = laneRuns[index + 1]
+    const previousRun = laneRuns[index - 1]
+    const top = cardTop(first.milestone)
+    const bottom = cardBottom(last.milestone)
+    const nextTop = nextRun ? cardTop(nextRun[0].milestone) : bottom
+    const joinY = (bottom + nextTop) / 2
+    const fromX = previousRun ? previousRun[0].x : mainX
+    const fromY = previousRun
+      ? (cardBottom(previousRun[previousRun.length - 1].milestone) + top) / 2
+      : top - Math.abs(first.x - fromX)
+    const toX = nextRun ? nextRun[0].x : mainX
+    const toY = joinY
+    return {
+      key: first.milestone.id,
+      d: `M ${fromX} ${fromY} L ${first.x} ${
+        fromY + Math.abs(first.x - fromX)
+      } L ${last.x} ${toY - Math.abs(last.x - toX)} L ${toX} ${toY}`,
+      color: laneColor[first.milestone.lane],
+    }
+  })
 
   // Every change inside a milestone is a labelled stop on its lane.
   const stops = milestones.flatMap((milestone, index) => {
@@ -468,19 +514,6 @@ export const CareerTerminal: React.FC = () => {
       color: laneColor[milestone.lane],
       reached: index <= currentIndex,
     }))
-  })
-
-  // Consecutive roles on one lane share a single branch, not crossing loops.
-  const laneRuns = stations.flatMap((station, index) => {
-    if (station.milestone.lane === 'main') return []
-    const previous = stations[index - 1]
-    if (previous?.milestone.lane === station.milestone.lane) return []
-    const run = [station]
-    for (let next = index + 1; next < stations.length; next++) {
-      if (stations[next].milestone.lane !== station.milestone.lane) break
-      run.push(stations[next])
-    }
-    return [run]
   })
 
   return (
@@ -562,7 +595,9 @@ export const CareerTerminal: React.FC = () => {
           <div className={styles.graphLegend} aria-hidden="true">
             <span className={styles.legendMain}>main</span>
             <span className={styles.legendBackend}>backend-ai</span>
-            <span className={styles.legendCommunity}>community</span>
+            <span className={styles.legendCommunity}>mentoring</span>
+            <span className={styles.legendCloudCommunity}>cloud</span>
+            <span className={styles.legendOpenCommunity}>open-source</span>
             <span className={styles.legendRoot}>root</span>
           </div>
           {measured && (
@@ -578,18 +613,12 @@ export const CareerTerminal: React.FC = () => {
                 y2={lastBottom + 26}
                 className={styles.metroMain}
               />
-              {laneRuns.map((run) => (
+              {branchPaths.map((branch) => (
                 <path
-                  key={`branch-${run[0].milestone.id}`}
-                  d={branchPath(
-                    run[0].x,
-                    cardTop(run[0].milestone),
-                    cardBottom(run[run.length - 1].milestone)
-                  )}
+                  key={`branch-${branch.key}`}
+                  d={branch.d}
                   className={styles.metroBranch}
-                  style={{
-                    stroke: laneColor[run[0].milestone.lane],
-                  }}
+                  style={{ stroke: branch.color }}
                 />
               ))}
               {stops.map((stop) => (
@@ -603,7 +632,7 @@ export const CareerTerminal: React.FC = () => {
                     strokeWidth={stop.reached ? 3 : 2}
                   />
                   <text
-                    x={laneX('community') + 12}
+                    x={lastLaneX + 12}
                     y={stop.y}
                     className={styles.stopLabel}
                     dominantBaseline="middle"
