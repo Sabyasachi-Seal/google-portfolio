@@ -79,9 +79,12 @@ a {
   isolation: isolate;
   flex: 1;
 
-  @include themed-styles {
-    background-color: themed-color(background);
-    color: themed-color(text-body);
+  .theme-light & {
+    color: $light-text-body;
+  }
+
+  .theme-dark & {
+    color: $dark-text-body;
   }
 }
 
@@ -104,10 +107,16 @@ a {
   box-shadow: 0 8px 30px rgba(20, 25, 35, 0.16);
   animation: noticeIn 200ms ease-out;
 
-  @include themed-styles {
-    color: themed-color(text-high-contrast);
-    background: themed-color(background);
-    border-color: themed-color(footer-border);
+  .theme-light & {
+    color: $light-text-high-contrast;
+    background: $light-background;
+    border-color: $light-footer-border;
+  }
+
+  .theme-dark & {
+    color: $dark-text-high-contrast;
+    background: $dark-background;
+    border-color: $dark-footer-border;
   }
 
   button {
@@ -152,8 +161,12 @@ a {
   min-width: 0;
   min-height: 0;
 
-  @include themed-styles {
-    color: themed-color(text-body);
+  .theme-light & {
+    color: $light-text-body;
+  }
+
+  .theme-dark & {
+    color: $dark-text-body;
   }
 }
 

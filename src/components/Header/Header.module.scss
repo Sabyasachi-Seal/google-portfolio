@@ -68,6 +68,12 @@
     overflow: hidden;
   }
 
+  @include themed-styles {
+    svg {
+      fill: themed-color(text-med-contrast);
+    }
+  }
+
   @include mobile {
     margin: 0px;
     padding: 0px;
