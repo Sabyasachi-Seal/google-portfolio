@@ -458,30 +458,42 @@ export const CareerTerminal: React.FC = () => {
   const firstY = stations[0]?.y ?? 0
   const lastY = stations[stations.length - 1]?.y ?? 0
 
-  // Card-local bends keep every branch compact, regardless of lane count.
-  const branchPaths = stations
-    .filter((station) => station.milestone.lane !== 'main')
-    .map((station, index, branches) => {
-      const top = cardTop(station.milestone)
-      const bottom = cardBottom(station.milestone)
-      const forkY = top + 4
-      const laneTop = top + 20
-      const laneBottom = bottom - 6
-      const start = `M ${mainX} ${forkY} C ${mainX} ${forkY + 8}, ${
-        station.x
-      } ${laneTop - 8}, ${station.x} ${laneTop} L ${station.x} ${laneBottom}`
-      const end =
-        index === branches.length - 1
-          ? ''
-          : ` C ${station.x} ${laneBottom + 7}, ${mainX} ${
-              bottom + 1
-            }, ${mainX} ${bottom + 8}`
-      return {
-        key: station.milestone.id,
-        d: start + end,
-        color: laneColor[station.milestone.lane],
-      }
+  // Each lane run joins its stations with vertical curves, never card outlines.
+  const laneRuns = stations.flatMap((station, index) => {
+    if (station.milestone.lane === 'main') return []
+    const previous = stations[index - 1]
+    if (previous?.milestone.lane === station.milestone.lane) return []
+    const run = [station]
+    for (let next = index + 1; next < stations.length; next++) {
+      if (stations[next].milestone.lane !== station.milestone.lane) break
+      run.push(stations[next])
+    }
+    return [run]
+  })
+  const branchPaths = laneRuns.map((run, index) => {
+    const first = run[0]
+    const last = run[run.length - 1]
+    const previousRun = laneRuns[index - 1]
+    const fromX = previousRun ? previousRun[0].x : mainX
+    const fromY = previousRun
+      ? previousRun[previousRun.length - 1].y
+      : first.y - 48
+    const fromMid = (fromY + first.y) / 2
+    let d = `M ${fromX} ${fromY} C ${fromX} ${fromMid}, ${first.x} ${fromMid}, ${first.x} ${first.y}`
+    run.slice(1).forEach((station, stationIndex) => {
+      const previous = run[stationIndex]
+      const middle = (previous.y + station.y) / 2
+      d += ` L ${previous.x} ${previous.y} C ${previous.x} ${middle}, ${station.x} ${middle}, ${station.x} ${station.y}`
     })
+    if (index === laneRuns.length - 1) {
+      d += ` L ${last.x} ${cardBottom(last.milestone) - 6}`
+    }
+    return {
+      key: first.milestone.id,
+      d,
+      color: laneColor[first.milestone.lane],
+    }
+  })
 
   // Every change inside a milestone is a labelled stop on its lane.
   const stops = milestones.flatMap((milestone, index) => {
