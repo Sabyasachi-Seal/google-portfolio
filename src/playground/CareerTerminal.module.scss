@@ -328,7 +328,10 @@
 .diffPanel {
   position: sticky;
   top: 20px;
-  overflow: hidden;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   border: 1px solid #36465e;
   border-radius: 13px;
   color: #c7d5eb;
@@ -512,6 +515,9 @@
   .diffPanel {
     position: relative;
     top: auto;
+    max-height: none;
+    overflow: hidden;
+    overscroll-behavior: auto;
   }
 
   .diffPanel:not(.expandedDiff) {

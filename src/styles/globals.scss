@@ -75,7 +75,8 @@ a {
   min-height: 100vh;
   min-height: 100svh;
   min-height: 100dvh;
-  overflow-x: hidden;
+  // Clip decoration without breaking sticky descendants.
+  overflow-x: clip;
   isolation: isolate;
   flex: 1;
 
