@@ -455,46 +455,33 @@ export const CareerTerminal: React.FC = () => {
   const cardTop = (milestone: Milestone) => (boxes[milestone.id]?.y ?? 0) - 28.5
   const cardBottom = (milestone: Milestone) =>
     cardTop(milestone) + (boxes[milestone.id]?.height ?? 0)
-  const firstTop = cardTop(milestones[0])
-  const lastBottom =
-    cardBottom(milestones[milestones.length - 1]) + laneX('root') - mainX
+  const firstY = stations[0]?.y ?? 0
+  const lastY = stations[stations.length - 1]?.y ?? 0
 
-  // Each coloured run forks once, spans its roles, then merges into the next
-  // neighbouring community lane. This avoids long diagonals back to main.
-  const laneRuns = stations.flatMap((station, index) => {
-    if (station.milestone.lane === 'main') return []
-    const previous = stations[index - 1]
-    if (previous?.milestone.lane === station.milestone.lane) return []
-    const run = [station]
-    for (let next = index + 1; next < stations.length; next++) {
-      if (stations[next].milestone.lane !== station.milestone.lane) break
-      run.push(stations[next])
-    }
-    return [run]
-  })
-  const branchPaths = laneRuns.map((run, index) => {
-    const first = run[0]
-    const last = run[run.length - 1]
-    const nextRun = laneRuns[index + 1]
-    const previousRun = laneRuns[index - 1]
-    const top = cardTop(first.milestone)
-    const bottom = cardBottom(last.milestone)
-    const nextTop = nextRun ? cardTop(nextRun[0].milestone) : bottom
-    const joinY = (bottom + nextTop) / 2
-    const fromX = previousRun ? previousRun[0].x : mainX
-    const fromY = previousRun
-      ? (cardBottom(previousRun[previousRun.length - 1].milestone) + top) / 2
-      : top - Math.abs(first.x - fromX)
-    const toX = nextRun ? nextRun[0].x : mainX
-    const toY = joinY
-    return {
-      key: first.milestone.id,
-      d: `M ${fromX} ${fromY} L ${first.x} ${
-        fromY + Math.abs(first.x - fromX)
-      } L ${last.x} ${toY - Math.abs(last.x - toX)} L ${toX} ${toY}`,
-      color: laneColor[first.milestone.lane],
-    }
-  })
+  // Card-local bends keep every branch compact, regardless of lane count.
+  const branchPaths = stations
+    .filter((station) => station.milestone.lane !== 'main')
+    .map((station, index, branches) => {
+      const top = cardTop(station.milestone)
+      const bottom = cardBottom(station.milestone)
+      const forkY = top + 4
+      const laneTop = top + 20
+      const laneBottom = bottom - 6
+      const start = `M ${mainX} ${forkY} C ${mainX} ${forkY + 8}, ${
+        station.x
+      } ${laneTop - 8}, ${station.x} ${laneTop} L ${station.x} ${laneBottom}`
+      const end =
+        index === branches.length - 1
+          ? ''
+          : ` C ${station.x} ${laneBottom + 7}, ${mainX} ${
+              bottom + 1
+            }, ${mainX} ${bottom + 8}`
+      return {
+        key: station.milestone.id,
+        d: start + end,
+        color: laneColor[station.milestone.lane],
+      }
+    })
 
   // Every change inside a milestone is a labelled stop on its lane.
   const stops = milestones.flatMap((milestone, index) => {
@@ -608,9 +595,9 @@ export const CareerTerminal: React.FC = () => {
             >
               <line
                 x1={mainX}
-                y1={firstTop - 26}
+                y1={firstY}
                 x2={mainX}
-                y2={lastBottom + 26}
+                y2={lastY}
                 className={styles.metroMain}
               />
               {branchPaths.map((branch) => (
